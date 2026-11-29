@@ -195,7 +195,6 @@
     });
   }
 
-  /* ---------- 1.6 Mapas (Leaflet) · usado por Seguridad ---------- */
   function crearMapa(idContenedor, centro, zoom) {
     if (!$(idContenedor)) return null;
     if (typeof L === 'undefined') {
@@ -203,10 +202,13 @@
       return null;
     }
     const mapa = L.map(idContenedor).setView(centro, zoom);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    
+    // NUEVO PROVEEDOR: Esri World Street Map (Estable, sin API Key y sin bloqueos)
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
       maxZoom: 19,
-      attribution: '&copy; OpenStreetMap contributors'
+      attribution: '&copy; Esri &mdash; Source: Esri, iPC, NAVTEQ, USGS, Intermap, METI, NRCAN, TomTom'
     }).addTo(mapa);
+    
     return mapa;
   }
   /* Leaflet necesita recalcular el tamaño si el contenedor cambió/aparece tarde */

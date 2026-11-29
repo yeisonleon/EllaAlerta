@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>EllaAlerta - Mapa Perimetral</title>
+        <!-- Leaflet CSS -->
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+        <link rel="icon" href="../assets/img/logo.png">
+        <link rel="stylesheet" href="../css/variables.css">
+        <link rel="stylesheet" href="../css/global.css">
+        <link rel="stylesheet" href="../css/especifico.css">
+    </head>
+    <body id="mapa-perimetral">
+        <div class="entorno-estudiante">
+            <!-- MENÚ LATERAL -->
+            <div id="fondoMenu" class="fondo-menu"></div>
+            <aside class="barra-lateral" id="barraLateral">
+                <div class="barra-lateral-superior">
+                    <div class="marca-encabezado">
+                        <div class="marca-titulo">
+                            <img class="marca-logo" src="../assets/img/logo.png" alt="Logo">
+                            <span>EllaAlerta</span>
+                        </div>
+                        <span class="marca-insignia">SEGURIDAD PATRIMONIAL</span>
+                    </div>
+
+                    <nav class="barra-lateral-nav" aria-label="Navegación principal">
+                        <a href="bandeja-alerta.html" class="nav-item">
+                            <span class="enlace-nav-izquierda">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V17H6V10C6 8.62 6.41667 7.39 7.25 6.31C8.08333 5.23 9.16667 4.52667 10.5 4.2V3.5C10.5 3.08 10.6467 2.72667 10.94 2.44C11.2333 2.15334 11.5867 2.00667 12 2C12.4133 1.99334 12.7667 2.14 13.06 2.44C13.3533 2.74 13.5 3.09334 13.5 3.5V4.2C14.8333 4.53334 15.9167 5.23667 16.75 6.31C17.5833 7.38334 18 8.61334 18 10V17H20V19H4ZM12 22C11.4533 22 10.9833 21.8033 10.59 21.41C10.1967 21.0167 10 20.5467 10 20H14C14 20.5467 13.8033 21.0167 13.41 21.41C13.0167 21.8033 12.5467 22 12 22ZM8 17H16V10C16 8.9 15.61 7.96 14.83 7.18C14.05 6.4 13.1067 6.00667 12 6C10.8933 5.99334 9.95333 6.38667 9.18 7.18C8.40667 7.97334 8.01333 8.91334 8 10V17Z"/></svg>
+                                <span>Bandeja de alertas</span>
+                            </span>
+                        </a>
+                        <a href="mapa-perimetral.html" class="nav-item activo" aria-current="page">
+                            <span class="enlace-nav-izquierda">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 18L6 15.9L1.35 17.7C1.01667 17.8333 0.706667 17.7967 0.42 17.59C0.133333 17.3833 -0.00666667 17.1033 0 16.75V2.75C0 2.53667 0.0633333 2.34667 0.19 2.18C0.316667 2.01333 0.486667 1.88667 0.7 1.8L6 0L12 2.1L16.65 0.3C16.9833 0.166667 17.2933 0.203333 17.58 0.41C17.8667 0.616667 18.0067 0.896667 18 1.25V15.25C18 15.4633 17.9367 15.6533 17.81 15.82C17.6833 15.9867 17.5133 16.1133 17.3 16.2L12 18ZM11 15.55V3.85L7 2.45V14.15L11 15.55ZM13 15.55L16 14.55V2.7L13 3.85V15.55ZM2 15.3L5 14.15V2.45L2 3.45V15.3Z"/></svg>
+                                <span>Mapa perimetral</span>
+                            </span>
+                        </a>
+                        <a href="analitica.html" class="nav-item">
+                            <span class="enlace-nav-izquierda">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 0H2C0.9 0 0 0.9 0 2V16C0 17.1 0.9 18 2 18H16C17.1 18 18 17.1 18 16V2C18 0.9 17.1 0 16 0ZM16 16H2V2H16V16ZM4 9H6V14H4V9ZM12 4H14V14H12V4ZM8 11H10V14H8V11ZM8 7H10V9H8V7Z"/></svg>
+                                <span>Analítica y exportación</span>
+                            </span>
+                        </a>
+                        <a href="historial.html" class="nav-item">
+                            <span class="enlace-nav-izquierda">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 0H6C4.9 0 4 0.9 4 2V14C4 15.1 4.9 16 6 16H18C19.1 16 20 15.1 20 14V2C20 0.9 19.1 0 18 0ZM18 14H6V2H18V14ZM2 4H0V18C0 19.1 0.9 20 2 20H16V18H2V4ZM8 5H16V7H8V5ZM8 9H16V11H8V9Z"/></svg>
+                                <span>Historial de reportes</span>
+                            </span>
+                        </a>
+                        <a href="configuracion.html" class="nav-item">
+                            <span class="enlace-nav-izquierda">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                                <span>Configuraciones</span>
+                            </span>
+                        </a>
+                    </nav>
+                </div>
+                <div class="barra-lateral-pie">
+                    <a href="perfil.html" class="usuario-perfil-enlace">
+                        <div class="usuario-avatar">YL</div>
+                        <div>
+                            <div class="usuario-nombre">Yeison Leon</div>
+                            <div class="usuario-campus">Seguridad UPC</div>
+                        </div>
+                    </a>
+                    <button type="button" id="btnCerrarSesion" class="btn-cerrar-sesion">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                        <span>Cerrar sesión</span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- ÁREA DE TRABAJO -->
+            <main class="area-trabajo">
+                <div class="barra-superior">
+                    <button type="button" id="btnMenu" class="btn-menu" aria-label="Mostrar u ocultar menú">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line></svg>
+                    </button>
+                    <span class="barra-superior-marca">EllaAlerta</span>
+                </div>
+
+                <header class="pagina-encabezado">
+                    <div>
+                        <div class="pagina-antetitulo">Seguridad Patrimonial</div>
+                        <h1 class="pagina-titulo">Mapa perimetral de zonas críticas</h1>
+                        <p class="pagina-subtitulo">Vista de riesgo perimetral.</p>
+                    </div>
+                    <div class="acciones-encabezado">
+                        <select id="campus" aria-label="Campus" class="control-formulario selector-campus">
+                            <option value="san-miguel" selected>Campus UPC San Miguel</option>
+                            <option value="san-isidro">Campus UPC San Isidro</option>
+                            <option value="monterico">Campus UPC Monterico</option>
+                            <option value="villa">Campus UPC Villa</option>
+                        </select>
+                        <!-- Agregamos el id="btnToggleFiltros" -->
+                        <button type="button" id="btnToggleFiltros" class="btn-secundario">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+                            <span>Filtrar zonas</span>
+                        </button>
+                    </div>
+                </header>
+
+                <section class="tarjeta-base tarjeta-mapa">
+                    <div class="contenedor-mapa">
+                        <div id="mapa-zonas"></div>
+                        
+                        <!-- Le agregamos el id="panelFiltrosZonas" al panel -->
+                        <div id="panelFiltrosZonas" class="panel-filtros">
+                            <h3>Filtrar zonas</h3>
+                            <!-- ... (mantén tus selects id="fecha", id="hora", id="incidente" intactos) ... -->
+                            <div class="grupo-filtro">
+                                <label for="fecha">Rango fecha:</label>
+                                <select id="fecha" class="selector-filtro">
+                                    <option value="todo" selected>Todo</option>
+                                    <option value="ultimo-dia">Último día</option>
+                                    <option value="ultima-semana">Última semana</option>
+                                    <option value="ultimo-mes">Último mes</option>
+                                </select>
+                            </div>
+                            <div class="grupo-filtro">
+                                <label for="hora">Franja horaria:</label>
+                                <select id="hora" class="selector-filtro">
+                                    <option value="todo" selected>Todo</option>
+                                    <option value="manana">Mañana</option>
+                                    <option value="tarde">Tarde</option>
+                                    <option value="noche">Noches</option>
+                                </select>
+                            </div>
+                            <div class="grupo-filtro">
+                                <label for="incidente">Tipo de incidente:</label>
+                                <select id="incidente" class="selector-filtro">
+                                    <option value="todo" selected>Todo</option>
+                                    <option value="robo">Robo</option>
+                                    <option value="acoso">Acoso</option>
+                                </select>
+                            </div>
+                            <!-- Agregamos id="btnAplicarFiltros" -->
+                            <button type="button" id="btnAplicarFiltros" class="btn-primario completo btn-aplicar-filtros">Aplicar filtros</button>
+                        </div>
+                    </div>
+
+                    <footer class="leyenda-mapa">
+                        <div class="leyenda-izquierda">
+                            <span class="leyenda-titulo">Nivel de riesgo</span>
+                            <span class="item-leyenda"><span class="punto p-rojo"></span> Zona Alta</span>
+                            <span class="item-leyenda"><span class="punto p-amarillo"></span> Zona Media</span>
+                            <span class="item-leyenda"><span class="punto p-verde"></span> Zona Segura</span>
+                        </div>
+                        <!-- Agregamos id="textoResumenFiltros" -->
+                        <div class="leyenda-derecha">
+                            <span id="textoResumenFiltros">Todo • Todo</span>
+                        </div>
+                    </footer>
+                </section>
+            </main>
+        </div>
+
+        <!-- Scripts -->
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        <script src="../js/app.js"></script>
+    </body>
+</html>

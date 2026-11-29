@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>EllaAlerta — Iniciar sesión</title>
+        <meta name="description" content="Ingresa a EllaAlerta como estudiante, red de apoyo o Seguridad Patrimonial.">
+        <link rel="icon" href="assets/img/logo.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/global.css">
+        <link rel="stylesheet" href="css/especifico.css">
+    </head>
+    <body class="pagina-publica">
+        <div class="publica-contenedor">
+            <header class="publica-encabezado">
+                <a class="publica-marca" href="index.html" aria-label="Volver a la portada">
+                    <svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                    <img src="assets/img/logo.png" alt="">
+                    <span>EllaAlerta</span>
+                </a>
+            </header>
+
+            <main class="auth-diseno">
+                <section class="auth-lateral">
+                    <h1 class="portada-titulo">Tu seguridad y tranquilidad son nuestra prioridad</h1>
+                    <p class="portada-lema">Protección discreta que te acompaña en tus trayectos nocturnos al campus.</p>
+                </section>
+                <!--No aparece-->
+                <section class="auth-principal">
+                    <nav class="auth-pestanas" aria-label="Acceso">
+                        <a class="auth-pestana activo" href="login.html" aria-current="page">Iniciar sesión</a>
+                        <a class="auth-pestana" href="seleccion-perfil.html">Crear cuenta</a>
+                    </nav>
+                    <form id="formLogin" class="tarjeta-base auth-tarjeta">
+                        <div class="grupo-formulario">
+                            <label class="etiqueta-formulario" for="loginCorreo">Correo electrónico</label>
+                            <div class="auth-campo">
+                                <svg class="icono icono-campo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22 6 12 13 2 6"/></svg>
+                                <input class="control-formulario" type="email" id="loginCorreo" name="correo" required autocomplete="username" placeholder="u2025xxxxx@upc.edu.pe">
+                            </div>
+                        </div>
+
+                        <div class="grupo-formulario">
+                            <label class="etiqueta-formulario" for="loginClave">Contraseña</label>
+                            <div class="auth-campo con-ver">
+                                <svg class="icono icono-campo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                                <input class="control-formulario" type="password" id="loginClave" name="clave" required autocomplete="current-password" placeholder="••••••••">
+                                <button type="button" class="btn-ver-clave" data-ver-clave="loginClave" aria-label="Mostrar contraseña" aria-pressed="false"><svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                            </div>
+                            <button type="button" id="btnOlvideClave" class="auth-enlace">¿Olvidaste tu contraseña?</button>
+                        </div>
+
+                        <div class="grupo-formulario">
+                            <label class="etiqueta-formulario" for="perfilDemo">Perfil de acceso rápido (demo)</label>
+                            <select class="control-formulario" id="perfilDemo">
+                                <option value="">Selecciona un perfil…</option>
+                                <option value="estudiante">Estudiante</option>
+                                <option value="apoyo">Red de apoyo</option>
+                                <option value="seguridad">Seguridad Patrimonial</option>
+                            </select>
+                        </div>
+
+                        <p id="authError" class="auth-error oculto" role="alert"></p>
+                        <button type="submit" class="btn-primario completo">Ingresar</button>
+                    </form>
+                    <p class="auth-legal">Al ingresar, aceptas nuestros <a href="assets/docs/terminos-privacidad.pdf">Términos y Política de Privacidad</a></p>
+                </section>
+            </main>
+        </div>
+
+        <div id="notificacionGlobal" class="notificacion" role="status" aria-live="polite"></div>
+        <script src="js/auth.js"></script>
+    </body>
+</html>

@@ -1,0 +1,1956 @@
+/*
+  ESPECÍFICO-EllaAlerta
+  Estilos que usa una sola pantalla o un solo segmento.
+  Si un componente empieza a repetirse en 2+ segmentos,
+  se debera a subir a global.css.
+
+  Reglas de este archivo
+    · Colores, tipografía, radios y espacios salen de variables.css.
+    · Ningún HTML lleva style="" en línea: todo vive en una clase.
+    · Cada sección cierra con su propio bloque @media.
+
+  Índice
+    A. PORTADA Y ACCESO (index, login, registro, seleccion-perfil)
+      A1. Base, encabezado y botones sobre cobalto
+      A2. Portada (hero)
+      A3. Carruseles
+      A4. Pie de página
+      A5. Acceso: login y registro
+      A6. Selección de perfil
+      A7. Responsive
+    B. ESTUDIANTE
+      B1. Menú: botón SOS
+      B2. Alerta SOS
+      B3. Modo camuflaje (calculadora)
+      B4. Rutas seguras
+      B5. Reporte rápido
+      B6. Mi Red de Confianza y Agregar contacto
+      B7. Historial
+      B8. Canales de ayuda
+      B9. Privacidad y configuración
+      B10. Perfil
+      B11. Patrón de botones y tutorial de memoria muscular
+      B12. Entrenamiento (pantalla inmersiva)
+      B13. Responsive
+    C. RED DE APOYO (receptores)
+      C1. Piezas compartidas (Centro de Monitoreo y Sala de Crisis)
+      C2. Centro de Monitoreo
+      C3. Historial de Avisos
+      C4. Mi Cuenta
+      C5. Sala de Crisis
+    D. SEGURIDAD PATRIMONIAL
+      D1. Analítica
+      D2. Mapa perimetral (Leaflet)
+      D3. Bandeja de alertas
+      D4. Historial de PDF exportados
+      D5. Configuración del campus
+      D6. Perfil del agente
+      D7. Responsive
+*/
+
+
+/*
+A. PORTADA Y ACCESO
+*/
+
+/* ---------- A1. Base, encabezado y botones sobre cobalto ---------- */
+body.pagina-publica {
+  background-color: var(--color-primario);
+  color: var(--color-blanco);
+}
+
+body.pagina-publica :focus-visible{
+  outline-color: var(--color-acento-1);
+}
+body.pagina-publica .tarjeta-base :focus-visible{
+  outline-color: var(--color-foco);
+}
+
+.publica-contenedor{
+  min-height: 100vh;
+  width: 100%;
+  max-width: var(--ancho-pagina);
+  margin-inline: auto;
+  padding: var(--espacio-6) var(--espacio-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-8);
+}
+.publica-encabezado{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-4);
+}
+.publica-marca{
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  min-height: var(--zona-tactil-min);
+  font-size: var(--texto-seccion);
+  font-weight: var(--peso-negrita);
+}
+.publica-marca img{
+  width: 36px;
+  height: 36px;
+}
+.portada-principal{
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-8);
+}
+.publica-marca:hover{
+  color: var(--color-acento-1);
+}
+
+.btn-sobre-primario{
+  background-color: var(--color-acento-1);
+  color: var(--color-primario);
+}
+.btn-sobre-primario:hover{
+  background-color: var(--color-blanco);
+}
+.btn-blanco{
+  background-color: var(--color-blanco);
+  color: var(--color-primario);
+}
+.btn-blanco:hover{
+  background-color: var(--color-fondo-claro);
+}
+.btn-contorno-sobre-primario{
+  background-color: var(--color-acento-4);
+  color: var(--color-blanco);
+  border-color: var(--color-acento-2);
+}
+.btn-contorno-sobre-primario:hover{
+  background-color: var(--color-velo-sobre-primario);
+  border-color: var(--color-acento-1);
+}
+
+/* ---------- A2. Portada ---------- */
+.portada-hero{
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--espacio-8);
+  align-items: center;
+  margin-block: var(--espacio-4);
+}
+.portada-hero-texto{
+  grid-column: span 7;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espacio-5);
+}
+.portada-hero-imagen{
+  grid-column: span 5;
+  display: flex;
+  justify-content: center;
+}
+.portada-insignia{
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  padding: 6px 14px;
+  border-radius: var(--radio-pildora);
+  background-color: var(--color-acento-4);
+  border: 1px solid var(--color-acento-3);
+  color: var(--color-blanco);
+  font-size: var(--texto-pequeno);
+}
+.portada-insignia .icono{
+  color: var(--color-acento-1);
+}
+.portada-titulo{
+  font-size: var(--texto-titulo);
+  line-height: 1.2;
+  font-weight: var(--peso-negrita);
+}
+.portada-lema{
+  max-width: 36rem;
+  color: var(--color-texto-suave-sobre-primario);
+}
+.portada-acciones{
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-3);
+  padding-top: var(--espacio-2);
+}
+.portada-acciones .btn-blanco, .portada-acciones .btn-contorno-sobre-primario{
+  min-height: 52px;
+  padding-inline: var(--espacio-6);
+}
+.portada-marco-imagen{
+  width: 100%;
+  max-width: 24rem;
+  padding: var(--espacio-5);
+  border-radius: calc(var(--radio-lg) * 1.5);
+  background-color: var(--color-acento-4);
+  border: 1px solid var(--color-acento-3);
+  box-shadow: var(--sombra-modal);
+}
+.portada-marco-imagen img{
+  width: 100%;
+  height: auto;
+  border-radius: var(--radio-lg); }
+
+/* ---------- A3. Carruseles (¿Cómo funciona?) ---------- */
+.carruseles{
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-8);
+}
+.carrusel-seccion{
+  width: 100%;
+  max-width: 64rem;
+  margin-inline: auto;
+}
+.carrusel-titulo{
+  margin-bottom: var(--espacio-5);
+  text-align: center;
+  font-size: var(--texto-subtitulo);
+  font-weight: var(--peso-negrita);
+  color: var(--color-acento-1);
+}
+.carrusel{
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  width: 100%;
+}
+.carrusel-pista{
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: var(--espacio-6);
+  overflow-x: auto;
+  padding: var(--espacio-2) var(--espacio-1) var(--espacio-5);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.carrusel-pista::-webkit-scrollbar{
+  display: none;
+}
+.carrusel-tarjeta{
+  flex: 0 0 calc(50% - var(--espacio-3));
+  min-height: 10rem;
+  scroll-snap-align: start;
+  flex-direction: row;
+  align-items: flex-start;
+  color: var(--color-primario);
+}
+.carrusel-tarjeta.tarjeta-clara{
+  background-color: var(--color-fondo-claro);
+  flex-direction: column;
+}
+.carrusel-icono{
+  display: inline-flex;
+  padding: 10px;
+  border-radius: var(--radio-md);
+  background-color: var(--color-fondo-claro);
+  color: var(--color-primario);
+  flex-shrink: 0;
+}
+.carrusel-tarjeta h3{
+  font-size: var(--texto-seccion);
+  font-weight: var(--peso-negrita);
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+.carrusel-tarjeta p{
+  margin-top: var(--espacio-2);
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-ui); }
+.carrusel-flecha{
+  display: inline-flex;
+  flex: 0 0 var(--zona-tactil-min);
+  width: var(--zona-tactil-min);
+  min-height: var(--zona-tactil-min);
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-acento-2);
+  border-radius: var(--radio-md);
+  background-color: var(--color-acento-4);
+  color: var(--color-blanco);
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+.carrusel-flecha:hover{
+  background-color: var(--color-velo-sobre-primario);
+  border-color: var(--color-acento-1);
+}
+.carrusel-flecha:active{
+  transform: scale(0.96);
+}
+
+/* ---------- A4. Pie de página ---------- */
+.publica-pie{
+  margin-top: auto;
+  padding-top: var(--espacio-6);
+  border-top: 1px solid var(--color-acento-3);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-4);
+  font-size: var(--texto-pequeno);
+  color: var(--color-acento-1);
+}
+.publica-pie a{
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.publica-pie a:hover{
+  color: var(--color-blanco);
+}
+
+/* ---------- A5. Acceso: login y registro ---------- */
+.auth-diseno{
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--espacio-8);
+  align-items: center;
+}
+.auth-lateral{
+  grid-column: span 5;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+}
+.auth-principal{
+  grid-column: span 7;
+  width: 100%;
+  max-width: 36rem;
+  margin-inline: auto;
+}
+.auth-pestanas{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espacio-1);
+  padding: 6px;
+  margin-bottom: var(--espacio-6);
+  border-radius: var(--radio-pildora);
+  background-color: var(--color-acento-4);
+}
+.auth-pestana{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--zona-tactil-min);
+  border-radius: var(--radio-pildora);
+  font-weight: var(--peso-negrita);
+  color: var(--color-fondo-claro);
+  transition: background-color 0.2s ease;
+}
+.auth-pestana:hover{
+  background-color: var(--color-velo-sobre-primario);
+}
+.auth-pestana.activo{
+  background-color: var(--color-blanco); color: var(--color-primario);
+}
+.auth-tarjeta{
+  padding: var(--espacio-8);
+  gap: var(--espacio-5);
+  box-shadow: var(--sombra-modal);
+}
+.auth-campo{
+  position: relative;
+}
+.auth-campo .icono-campo{
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-acento-3);
+  pointer-events: none;
+}
+.auth-campo .control-formulario{
+  padding-left: 44px;
+}
+.auth-campo .btn-ver-clave{
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--zona-tactil-min);
+  height: var(--zona-tactil-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 0;
+  border-radius: var(--radio-md);
+  color: var(--color-texto-secundario);
+}
+.auth-campo .btn-ver-clave:hover{
+  color: var(--color-primario);
+}
+.auth-campo.con-ver .control-formulario{
+  padding-right: 52px;
+}
+.auth-enlace{
+  align-self: flex-end;
+  background: none; border: 0; padding: var(--espacio-1) 0;
+  font-size: var(--texto-pequeno);
+  color: var(--color-texto-secundario);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.auth-enlace:hover{
+  color: var(--color-primario);
+}
+.auth-error{
+  font-size: var(--texto-ui);
+  font-weight: var(--peso-negrita);
+  color: var(--color-peligro-texto);
+}
+.auth-consentimiento{
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espacio-3);
+  font-size: var(--texto-pequeno);
+  color: var(--color-texto-secundario);
+  cursor: pointer;
+}
+.auth-consentimiento input{
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  accent-color: var(--color-primario);
+  flex-shrink: 0;
+}
+.auth-legal{
+  margin-top: var(--espacio-5);
+  text-align: center;
+  font-size: var(--texto-pequeno);
+  color: var(--color-acento-1);
+}
+.auth-legal a{
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- A6. Selección de perfil ---------- */
+.seleccion-titulo{
+  color: var(--color-blanco);
+  font-size: var(--texto-subtitulo);
+}
+.seleccion-subtitulo{
+  margin-top: var(--espacio-2);
+  color: var(--color-blanco);
+  opacity: 0.9;
+}
+.seleccion-formulario{display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+}
+.btn-seleccion-continuar{
+  margin-top: var(--espacio-2);
+  min-height: 52px;
+  font-size: var(--texto-cuerpo);
+}
+
+.opcion-perfil-tarjeta{
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-4);
+  padding: var(--espacio-5);
+  border-radius: var(--radio-lg);
+  background-color: var(--color-acento-1);
+  color: var(--color-primario);
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: background-color 0.2s ease, filter 0.2s ease;
+}
+.opcion-perfil-tarjeta:hover{
+  filter: brightness(1.05);
+}
+.opcion-perfil-tarjeta.seleccionada{
+  background-color: var(--color-blanco);
+}
+.opcion-perfil-icono{
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radio-md);
+  background-color: var(--color-primario);
+  color: var(--color-blanco);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.opcion-perfil-textos{
+  flex: 1;
+}
+.opcion-perfil-textos h3{
+  font-size: var(--texto-cuerpo);
+  font-weight: var(--peso-negrita);
+  margin-bottom: var(--espacio-1);
+  color: var(--color-primario);
+}
+.opcion-perfil-textos p{
+  font-size: var(--texto-pequeno);
+  line-height: 1.4;
+  margin: 0;
+  color: var(--color-texto-secundario);
+}
+.opcion-perfil-radio{
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radio-circulo);
+  border: 2px solid var(--color-texto-secundario);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.opcion-perfil-tarjeta.seleccionada .opcion-perfil-radio{
+  border-color: var(--color-primario);
+  color: var(--color-primario);
+}
+
+/* ---------- A7. Responsive de Portada y Acceso ---------- */
+@media (max-width: 900px){
+  .portada-hero-texto, .portada-hero-imagen, .auth-lateral, .auth-principal{
+    grid-column: 1 / -1;
+  }
+  .auth-lateral{
+    display: none;
+  }
+}
+@media (max-width: 767px){
+  .carrusel-tarjeta{
+    flex-basis: 88%;
+  }
+  .carrusel{
+    gap: var(--espacio-2);
+  }
+  .auth-tarjeta{
+    padding: var(--espacio-5) var(--espacio-4);
+  }
+}
+@media (max-width: 480px){
+  .portada-acciones > * {
+    width: 100%;
+  }
+  .publica-encabezado .btn-sobre-primario{
+    padding-inline: var(--espacio-3);
+    font-size: var(--texto-pequeno);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .carrusel-pista{
+    scroll-behavior: auto;
+  }
+  .carrusel-flecha, .auth-pestana{
+    transition: none;
+  }
+}
+
+
+/* =========================================================
+  B. ESTUDIANTE
+========================================================= */
+
+/* ---------- B1. Botón SOS del menú lateral ---------- */
+.btn-sos-lateral{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-2);
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 14px;
+  border-radius: var(--radio-md);
+  background-color: var(--color-alerta-roja);
+  color: var(--color-blanco);
+  font-size: var(--texto-ui);
+  font-weight: var(--peso-negrita);
+  letter-spacing: 0.04em;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+.btn-sos-lateral:hover{
+  background-color: var(--color-alerta-roja-hover);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-blanco) 25%, transparent);
+}
+
+/* ---------- B2. Alerta SOS ---------- */
+.sos-panel-principal{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--espacio-4);
+  padding: var(--espacio-8) var(--espacio-6);
+  background-color: var(--color-superficie);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra-suave);
+}
+.panel-titulo-canal {
+  font-size: var(--texto-pequeno);
+  font-weight: var(--peso-negrita);
+  letter-spacing: 0.08em;
+  color: var(--color-texto-secundario);
+}
+
+/* Botón de pánico: grande, en el centro */
+.btn-sos-gigante {
+  width: 200px;
+  height: 200px;
+  max-width: 100%;
+  border: 8px solid color-mix(in srgb, var(--color-alerta-roja) 25%, transparent);
+  border-radius: var(--radio-circulo);
+  background-color: var(--color-alerta-roja);
+  background-clip: padding-box;
+  color: var(--color-blanco);
+  font-size: var(--texto-titulo);
+  font-weight: var(--peso-negrita);
+  letter-spacing: 0.08em;
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--color-alerta-roja) 35%, transparent);
+  transition: transform 0.1s ease, box-shadow 0.2s ease;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.btn-sos-gigante:hover{
+  background-color: var(--color-alerta-roja-hover);
+}
+.btn-sos-gigante:active{
+  transform: scale(0.96);
+}
+
+/* Estados que alterna app.js */
+.btn-sos-gigante.manteniendo{
+  transform: scale(0.96);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--color-alerta-roja) 45%, transparent);
+}
+.btn-sos-gigante.activada{
+  background-color: var(--color-alerta-roja-hover);
+}
+
+@media (prefers-reduced-motion: no-preference){
+  .btn-sos-gigante.activada{
+    animation: pulso-sos 1.2s ease-in-out infinite;
+  }
+  @keyframes pulso-sos{
+    0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-alerta-roja) 50%, transparent); }
+    50% { box-shadow: 0 0 0 18px color-mix(in srgb, var(--color-alerta-roja) 0%, transparent); }
+  }
+}
+
+.btn-cancelar-sos{
+  display: none;
+  margin-top: var(--espacio-5);
+}
+.alerta-estado-texto{
+  font-size: var(--texto-ui);
+  font-weight: var(--peso-negrita);
+  color: var(--color-titulo);
+}
+.alerta-info-texto{
+  max-width: 42ch;
+  font-size: var(--texto-pequeno);
+  color: var(--color-texto-secundario);
+}
+
+/* Tipo de emergencia */
+.emergencia-tipos-cuadricula{
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-3);
+}
+.emergencia-tipo-tarjeta{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-2);
+  min-height: 110px;
+  padding: var(--espacio-4);
+  border: 2px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+  background-color: var(--color-fondo-claro);
+  color: var(--color-titulo);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.emergencia-tipo-tarjeta:hover{
+  border-color: var(--color-acento-3);
+}
+.emergencia-tipo-tarjeta.seleccionada{
+  border-color: var(--color-primario);
+  background-color: var(--color-superficie);
+  box-shadow: inset 0 0 0 1px var(--color-primario);
+}
+.emergencia-icono-cuadro{
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radio-md);
+  background-color: var(--color-superficie);
+  color: var(--color-primario);
+}
+.emergencia-tipo-texto{
+  font-weight: var(--peso-negrita);
+}
+
+/* ---------- B3. Modo camuflaje (calculadora falsa) ---------- */
+.capa-camuflaje{
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-camuflaje);
+  align-items: center;
+  justify-content: center;
+  background-color: var(--calc-fondo);
+  padding: var(--espacio-4);
+}
+.capa-camuflaje.activo, .capa-camuflaje.visible, .capa-camuflaje.abierto{
+  display: flex;
+}
+
+.caja-calculadora-camuflaje{
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  color: var(--calc-texto);
+}
+.calculadora-encabezado{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--texto-pequeno);
+  color: var(--calc-tecla-funcion);
+}
+.btn-salir-calc{
+  min-height: var(--zona-tactil-min);
+  padding: 0 12px;
+  border: 1px solid var(--calc-tecla);
+  border-radius: var(--radio-pildora);
+  background-color: transparent;
+  color: var(--calc-tecla-funcion);
+  font-size: var(--texto-pequeno);
+}
+.calc-pantalla{
+  min-height: 80px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 0 var(--espacio-2);
+  font-size: var(--texto-titulo);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.calc-teclas-cuadricula{
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--espacio-3);
+}
+.calc-tecla{
+  aspect-ratio: 1;
+  border: none;
+  border-radius: var(--radio-circulo);
+  background-color: var(--calc-tecla);
+  color: var(--calc-texto);
+  font-size: var(--texto-subtitulo);
+}
+.calc-tecla.operador{
+  background-color: var(--calc-tecla-operador);
+}
+.calc-tecla[data-val="C"], .calc-tecla[data-val="±"], .calc-tecla[data-val="%"] {
+  background-color: var(--calc-tecla-funcion);
+  color: var(--calc-fondo);
+}
+.calc-tecla:active{
+  filter: brightness(1.3);
+}
+.calc-tecla-doble{
+  grid-column: span 2;
+  aspect-ratio: auto;
+  border-radius: var(--radio-pildora);
+  text-align: left;
+  padding-left: 8%;
+}
+
+/* ---------- B4. Rutas seguras ---------- */
+/* Contenedor del buscador con posición relativa para anclar la lista */
+.caja-busqueda-destino {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  padding: 12px var(--espacio-3);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+}
+
+/* Input limpio sin bordes */
+.entrada-destino-buscador {
+  border: none;
+  background: transparent;
+  width: 100%;
+  outline: none;
+  font-size: var(--texto-cuerpo);
+  color: var(--color-titulo);
+}
+
+/* Puntos seguros cercanos */
+.punto-seguro-info{
+  display: flex; 
+  align-items: center;
+  gap: var(--espacio-3);
+}
+.punto-seguro-icono { width: 32px; height: 32px; }
+.punto-seguro-nombre { font-size: var(--texto-pequeno); }
+
+/* Mapa Interactivo de Rutas (Leaflet) */
+.tarjeta-mapa-ruta {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--color-borde-suave);
+    min-height: 480px;
+    padding: 0;
+    overflow: hidden; /* Evita que el mapa sobresalga de los bordes redondeados */
+}
+
+.mapa-controles {
+    position: absolute;
+    top: var(--espacio-4);
+    left: var(--espacio-4);
+    right: var(--espacio-4);
+    display: flex;
+    justify-content: space-between;
+    z-index: 1000;
+    pointer-events: none;
+}
+
+.mapa-leyenda-flotante {
+    background-color: rgba(255, 255, 255, 0.95);
+    padding: 8px 12px;
+    border-radius: var(--radio-pildora);
+    font-size: var(--texto-pequeno);
+    font-weight: var(--peso-negrita);
+    display: flex;
+    gap: var(--espacio-3);
+    box-shadow: var(--sombra-suave);
+    pointer-events: auto;
+}
+
+.mapa-leyenda-item { display: flex; align-items: center; gap: 4px; }
+.mapa-leyenda-punto { width: 8px; height: 8px; border-radius: 50%; }
+
+.btn-mapa-calor {
+    background-color: rgba(255, 255, 255, 0.95);
+    pointer-events: auto;
+    box-shadow: var(--sombra-suave);
+}
+
+.lienzo-mapa {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+/* Marcadores personalizados para Leaflet */
+.marcador-personalizado {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: white;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+}
+.marcador-origen { background-color: var(--color-primario); border: 2px solid white; }
+.marcador-destino { background-color: var(--color-alerta-roja); border: 2px solid white; }
+.marcador-punto-seguro { background-color: #16a34a; border: 2px solid white; }
+.marcador-punto-comercial { background-color: #d97706; border: 2px solid white; }
+
+/* Lista flotante de sugerencias del buscador */
+.sugerencias-desplegable {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin-top: 4px;
+    padding: 0;
+    list-style: none;
+    background-color: var(--color-superficie);
+    border: 1px solid var(--color-borde-suave);
+    border-radius: var(--radio-md);
+    box-shadow: var(--sombra-modal);
+    z-index: 1050;
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+.sugerencias-desplegable.oculto {
+    display: none;
+}
+
+.sugerencia-item {
+    padding: 12px 16px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--color-borde-suave);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.sugerencia-item:last-child { border-bottom: none; }
+.sugerencia-item:hover { background-color: var(--color-fondo-claro); }
+
+.sugerencia-nombre { font-size: var(--texto-ui); font-weight: var(--peso-negrita); color: var(--color-titulo); }
+.sugerencia-detalle { font-size: var(--texto-pequeno); color: var(--color-texto-secundario); }
+
+/* --- Estilos base para los botones de las rutas --- */
+.ruta-opcion-tarjeta {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px;
+    border: 2px solid var(--color-borde-suave);
+    border-radius: var(--radio-md);
+    background-color: var(--color-superficie);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+    height: 100%;
+}
+
+.ruta-opcion-tarjeta:hover {
+    border-color: var(--color-acento-3);
+    background-color: var(--color-fondo-claro);
+}
+
+.ruta-opcion-superior {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: var(--peso-negrita);
+    font-size: var(--texto-cuerpo);
+    color: var(--color-titulo);
+    transition: color 0.2s ease;
+}
+
+.ruta-opcion-desc {
+    font-size: var(--texto-pequeno);
+    color: var(--color-texto-secundario);
+    transition: color 0.2s ease;
+}
+
+/* --- ESTADO ENCENDIDO ("PINTADO") --- */
+.ruta-opcion-tarjeta.seleccionada {
+    border-color: var(--color-primario);
+    background-color: var(--color-acento-1); /* Pinta toda la tarjeta de azul oscuro */
+    box-shadow: var(--color-primario); /* Le da un ligero relieve */
+    transform: translateY(-2px); /* La levanta un poquito para destacar */
+}
+
+/* Invierte los colores del texto e ícono a blanco puro para contraste máximo */
+.ruta-opcion-tarjeta.seleccionada .ruta-opcion-superior,
+.ruta-opcion-tarjeta.seleccionada .ruta-opcion-desc {
+    color: var(--color-primario); 
+}
+
+/* ---------- B5. Reporte rápido ---------- */
+.reporte-ubicacion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--espacio-3) 14px;
+  background-color: var(--color-fondo-claro);
+  border-radius: var(--radio-md);
+  border: 1px solid var(--color-borde-suave);
+}
+.reporte-ubicacion-texto { font-weight: var(--peso-negrita); color: var(--color-titulo); }
+.interruptor-fila-inicial { padding-bottom: 0; border-top: none; }
+.reporte-anonimo-info { display: flex; align-items: flex-start; gap: var(--espacio-3); }
+
+/* ---------- B6. Mi Red de Confianza y Agregar contacto ---------- */
+.lista-contactos-confianza { display: flex; flex-direction: column; }
+
+/* Fila que pinta app.js */
+.contacto-confianza-fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--espacio-3);
+  padding: 14px var(--espacio-4);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+  background-color: var(--color-superficie);
+  margin-bottom: var(--espacio-3);
+}
+.contacto-etiquetas, .contacto-acciones {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+}
+.btn-secundario.btn-eliminar {
+  color: var(--color-peligro-texto);
+  border-color: var(--color-peligro-fondo);
+}
+.btn-secundario.btn-eliminar:hover {
+  background-color: var(--color-peligro-fondo);
+  border-color: var(--color-alerta-roja);
+}
+
+/* Tarjetas de resumen (KPI) */
+.tarjeta-kpi { padding: var(--espacio-4); }
+.tarjeta-kpi .tarjeta-subtitulo { text-transform: uppercase; font-size: var(--texto-pequeno); font-weight: var(--peso-negrita); }
+.tarjeta-kpi .tarjeta-titulo { margin: var(--espacio-2) 0; font-size: var(--texto-subtitulo); }
+.tarjeta-kpi .tarjeta-informativa-texto { font-size: var(--texto-pequeno); }
+.tarjeta-kpi-destacada { background-color: var(--color-primario); color: var(--color-blanco); }
+.tarjeta-kpi-destacada .tarjeta-subtitulo,
+.tarjeta-kpi-destacada .tarjeta-informativa-texto { color: var(--color-acento-1); }
+.tarjeta-kpi-destacada .tarjeta-titulo { padding-top: 6px; font-size: var(--texto-seccion); color: var(--color-blanco); }
+.tarjeta-transparente { padding: 0; background: transparent; border: none; box-shadow: none; }
+
+.avatar-vista-previa-xl {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radio-circulo);
+  background-color: var(--color-primario);
+  color: var(--color-blanco);
+  font-size: var(--texto-subtitulo);
+  font-weight: var(--peso-negrita);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.relacion-chips-fila { display: flex; flex-wrap: wrap; gap: var(--espacio-2); }
+.btn-relacion-chip {
+  min-height: var(--zona-tactil-min);
+  padding: 0 18px;
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-pildora);
+  background-color: var(--color-superficie);
+  color: var(--color-titulo);
+  font-weight: var(--peso-negrita);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.btn-relacion-chip:hover { background-color: var(--color-fondo-claro); }
+.btn-relacion-chip.activo {
+  background-color: var(--color-primario);
+  border-color: var(--color-primario);
+  color: var(--color-blanco);
+}
+
+/* Tarjetas de permiso con radio personalizado */
+.opcion-radio-tarjeta {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espacio-3);
+  padding: 14px var(--espacio-4);
+  border: 2px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+  background-color: var(--color-fondo-claro);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.opcion-radio-tarjeta:hover { border-color: var(--color-acento-3); }
+.opcion-radio-tarjeta.seleccionado,
+.opcion-radio-tarjeta:has(input:checked) {
+  border-color: var(--color-primario);
+  background-color: var(--color-superficie);
+}
+.radio-personalizado {
+  appearance: none;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  margin: 2px 0 0;
+  border: 2px solid var(--color-primario);
+  border-radius: var(--radio-circulo);
+  background-color: var(--color-superficie);
+  cursor: pointer;
+}
+.radio-personalizado:checked { box-shadow: inset 0 0 0 4px var(--color-superficie); background-color: var(--color-primario); }
+.radio-tarjeta-titulo { font-weight: var(--peso-negrita); color: var(--color-titulo); }
+.radio-tarjeta-desc { font-size: var(--texto-pequeno); color: var(--color-texto-secundario); }
+
+/* ---------- B7. Historial ---------- */
+.tarjeta-historial { padding-top: var(--espacio-4); }
+
+/* ---------- B8. Canales de ayuda ---------- */
+.linea-ayuda-info { display: flex; align-items: center; gap: var(--espacio-4); }
+.linea-ayuda-icono {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: var(--radio-md);
+  background-color: var(--color-fondo-claro);
+  color: var(--color-primario);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.linea-ayuda-titulo { font-size: var(--texto-seccion); font-weight: var(--peso-negrita); color: var(--color-titulo); }
+.linea-ayuda-desc { font-size: var(--texto-pequeno); color: var(--color-texto-secundario); }
+.linea-ayuda-numero { font-size: var(--texto-cuerpo); font-weight: var(--peso-negrita); color: var(--color-primario); margin-top: var(--espacio-1); }
+.btn-llamar { min-width: 120px; }
+
+/* ---------- B9. Privacidad y configuración ---------- */
+.tarjeta-interactiva {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  width: 100%;
+  min-height: var(--zona-tactil-min);
+  padding: 14px;
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+  background-color: var(--color-fondo-claro);
+  color: var(--color-texto-principal);
+  text-align: left;
+  transition: border-color 0.2s ease;
+}
+.tarjeta-interactiva:hover { border-color: var(--color-acento-3); }
+.ajuste-titulo { font-weight: var(--peso-negrita); color: var(--color-titulo); }
+
+.privacidad-cabecera {
+  margin-top: calc(var(--espacio-2) * -1);
+  margin-right: calc(var(--espacio-2) * -1);
+  margin-left: calc(var(--espacio-2) * -1);
+  padding: var(--espacio-4);
+  border-radius: var(--radio-md);
+  background-color: var(--color-primario);
+  color: var(--color-blanco);
+}
+.privacidad-cabecera .tarjeta-titulo { color: var(--color-blanco); }
+.privacidad-cabecera .tarjeta-subtitulo { color: var(--color-acento-1); }
+.privacidad-fila { padding: 14px; }
+.privacidad-cabecera + .privacidad-fila { margin-top: 10px; }
+.modal-texto-largo { line-height: 1.6; }
+.modal-titulo-peligro { color: var(--color-alerta-roja); }
+
+/* ---------- B10. Perfil ---------- */
+.perfil-avatar-mediano { width: 64px; height: 64px; font-size: var(--texto-seccion); }
+.perfil-nombre-compacto { font-size: var(--texto-cuerpo); }
+
+/* ---------- B11. Patrón de botones y tutorial de memoria muscular ---------- */
+.lista-preajustes-patron { display: flex; flex-direction: column; gap: var(--espacio-3); }
+.preajuste-titulo { font-weight: var(--peso-negrita); color: var(--color-titulo); }
+.preajuste-punto {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: var(--espacio-2);
+  border: 2px solid var(--color-primario);
+  border-radius: var(--radio-circulo);
+  vertical-align: middle;
+}
+.tarjeta-preajuste-opcion.seleccionado .preajuste-punto { background-color: var(--color-primario); }
+.preajuste-teclas { margin-top: 10px; }
+.patron-personalizado {
+  margin-top: var(--espacio-5);
+  padding-top: var(--espacio-5);
+  border-top: 1px solid var(--color-borde-suave);
+}
+.aviso-invitacion-caja.aviso-alerta { border-left-color: var(--color-alerta-roja); }
+
+.teclas-chips-cuadricula { display: flex; flex-wrap: wrap; gap: 10px; }
+.chips-centrados { justify-content: center; }
+
+.tecla-pildora {
+  min-height: var(--zona-tactil-min);
+  display: inline-flex;
+  align-items: center;
+  padding: 0 18px;
+  border-radius: var(--radio-pildora);
+  border: 1px solid var(--color-borde-suave);
+  background-color: var(--color-superficie);
+  color: var(--color-primario);
+  font-size: var(--texto-ui);
+  font-weight: var(--peso-negrita);
+}
+button.tecla-pildora { cursor: pointer; transition: background-color 0.2s ease; }
+button.tecla-pildora:hover { background-color: var(--color-fondo-claro); }
+button.tecla-pildora:active { background-color: var(--color-acento-1); }
+
+/* Ranuras del patrón (se llenan al pulsar teclas) */
+.capsula {
+  min-width: var(--zona-tactil-min);
+  height: var(--zona-tactil-min);
+  border-radius: var(--radio-circulo);
+  background-color: var(--color-fondo-claro);
+  border: 1px solid var(--color-borde-suave);
+  color: var(--color-primario);
+  font-weight: var(--peso-negrita);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.capsula.completada {
+  background-color: var(--color-primario);
+  color: var(--color-blanco);
+  border-color: var(--color-primario);
+}
+.capsula-patron { width: 50px; border-radius: var(--radio-pildora); }
+.capsula-patron.completada { width: auto; padding: 0 var(--espacio-4); }
+.capsula-racha { width: 28px; height: 28px; }
+.capsula-intento { width: auto; min-width: 50px; padding: 0 var(--espacio-4); border-radius: var(--radio-pildora); }
+
+/* Tutorial de memoria muscular */
+.tutorial-aviso {
+  margin-bottom: var(--espacio-5);
+  padding: var(--espacio-3) var(--espacio-4);
+  border-radius: var(--radio-md);
+  background-color: var(--color-acento-1);
+  color: var(--color-primario);
+}
+.vista-practica { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.racha-puntos { display: flex; justify-content: center; gap: var(--espacio-2); }
+.racha-contador { margin-top: var(--espacio-2); font-weight: var(--peso-negrita); color: var(--color-titulo); }
+.practica-caja {
+  width: 100%;
+  padding: var(--espacio-6);
+  border-radius: var(--radio-lg);
+  background-color: var(--color-fondo-claro);
+}
+.practica-ilustracion { display: flex; justify-content: center; margin-bottom: var(--espacio-4); }
+.aviso-intento-incorrecto {
+  display: none;
+  margin-top: var(--espacio-4);
+  padding: var(--espacio-3);
+  border-radius: var(--radio-md);
+  background-color: var(--color-aviso-fondo);
+  color: var(--color-aviso-texto);
+  text-align: left;
+}
+.vista-practica-completada { display: none; text-align: center; }
+.practica-icono-exito { display: flex; justify-content: center; margin-bottom: var(--espacio-4); color: var(--color-alerta-verde); }
+.btn-tutorial-principal { margin-bottom: 10px; }
+
+/* --------- B12. Entrenamiento (pantalla inmersiva sobre fondo primario) --------- */
+.pagina-entrenamiento { background-color: var(--color-primario); color: var(--color-blanco); }
+
+.entrenamiento-inicial {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: var(--espacio-6);
+    text-align: center;
+    position: relative;
+}
+
+/* El encabezado queda centrado arriba del panel */
+.entrenamiento-encabezado {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--espacio-2);
+    margin-bottom: var(--espacio-6);
+}
+
+/* Posicionamos el botón "Omitir" en la esquina superior derecha */
+.entrenamiento-encabezado .btn-secundario {
+    position: absolute;
+    top: var(--espacio-4);
+    right: var(--espacio-4);
+    background-color: var(--color-blanco);
+    color: var(--color-primario);
+    border: none;
+    padding: 8px 16px;
+    font-weight: var(--peso-negrita);
+}
+
+.entrenamiento-titulo { font-size: 1.75rem; font-weight: var(--peso-negrita); }
+.entrenamiento-subtitulo { max-width: 400px; font-size: 1rem; color: var(--color-blanco); opacity: 0.9; }
+
+/* --- TARJETA CENTRAL BLANCA --- */
+.panel-entrenamiento { 
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+    /* Aumentamos el gap entre los bloques internos para darle más aire */
+    gap: 28px; 
+    background-color: var(--color-fondo-claro, #F0F4F8); 
+    /* Más padding vertical para alargar la tarjeta */
+    padding: 50px 40px; 
+    border-radius: var(--radio-lg); 
+    width: 100%;
+    max-width: 520px;
+    /* Un alto mínimo asegura que no se vea achaparrada en pantallas grandes */
+    min-height: 580px; 
+}
+
+.encabezado-entrenamiento-pildora {
+    padding: 8px 16px;
+    border-radius: var(--radio-pildora);
+    background-color: var(--color-primario); /* Invertido para contrastar con la tarjeta */
+    color: var(--color-blanco);
+    font-size: var(--texto-pequeno);
+    font-weight: var(--peso-negrita);
+    letter-spacing: 0.05em;
+}
+
+#celular {
+  width: 180px;
+  margin: var(--espacio-5) 0;
+  opacity: 1;
+}
+
+/* Textos dentro de la tarjeta ahora son oscuros */
+.texto-posterior { 
+    max-width: 300px; 
+    font-size: var(--texto-ui); 
+    font-weight: var(--peso-negrita); 
+    color: var(--color-primario); 
+    line-height: 1.5; /* Mejora la legibilidad en las dos líneas */
+}
+
+.contador-texto { 
+    font-size: var(--texto-cuerpo); 
+    font-weight: var(--peso-negrita); 
+    color: var(--color-texto-secundario); 
+    margin-top: 10px;
+}
+
+/* Fuerza el color oscuro del número ignorando el style inline del HTML */
+.contador-texto strong { color: var(--color-primario) !important; }
+
+.capsulas-entrenamiento { display: flex; gap: var(--espacio-3); margin: 10px 0; }
+
+.capsulas-entrenamiento .capsula {
+    width: 50px;
+    height: 24px; /* Aplastadas como en tu diseño */
+    border-radius: 999px;
+    background-color: transparent;
+    border: 2px solid var(--color-primario); /* Borde oscuro */
+}
+
+.capsulas-entrenamiento .capsula.completada { 
+    background-color: var(--color-primario); 
+    border-color: var(--color-primario); 
+}
+
+.btn-vibracion {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    /* margin-top: auto lo empuja hacia el fondo del contenedor flex */
+    margin-top: auto; 
+    padding: 14px var(--espacio-5);
+    border: none;
+    border-radius: var(--radio-md);
+    background-color: color-mix(in srgb, var(--color-primario) 10%, transparent); 
+    color: var(--color-primario);
+    font-size: var(--texto-ui);
+    font-weight: var(--peso-negrita);
+}
+
+/* ---------- B13. Responsive de Estudiante ---------- */
+@media (max-width: 700px) {
+  .btn-sos-gigante { width: 170px; height: 170px; }
+  .tarjeta-fila { align-items: stretch; }
+  .tarjeta-fila .btn-llamar { width: 100%; }
+}
+
+
+/* =========================================================
+  C. RED DE APOYO (receptores)
+  Pantallas: Centro de Monitoreo, Historial de Avisos,
+  Mi Cuenta y Sala de Crisis.
+========================================================= */
+
+/* ---------- C1. Piezas compartidas (Centro de Monitoreo y Sala de Crisis) ---------- */
+.sin-margen-sup { margin-top: 0; }
+
+/* Tarjeta "a sangre": cabecera, mapa y pie sin relleno propio */
+.tarjeta-panel { padding: 0; overflow: hidden; }
+.panel-cabecera { padding: var(--espacio-5) var(--espacio-5) 0; }
+.panel-cabecera-nota { margin-top: 0; font-weight: var(--peso-normal); }
+
+/* Mapa dentro de la tarjeta a sangre.
+  Selectores compuestos para ganarle al responsive de .contenedor-mapa (≤700px, global.css) */
+.contenedor-mapa.mapa-panel { flex: 1; border: none; border-radius: 0; }
+.contenedor-mapa.mapa-vivo { min-height: 340px; }
+.contenedor-mapa.mapa-crisis {
+  min-height: 250px;
+  border-top: 1px solid var(--color-borde-suave);
+}
+
+/* ---------- C2. Centro de Monitoreo ---------- */
+
+/* Estructura dividida de la pantalla (Master-Detail) */
+.fila-monitoreo-maestra {
+    display: grid;
+    grid-template-columns: 380px 1fr; /* Columna izquierda fija, derecha fluida */
+    gap: var(--espacio-5);
+    align-items: stretch;
+    min-height: calc(100vh - 180px); /* Ocupa el alto disponible de la ventana */
+}
+
+/* Panel Izquierdo: Lista con scroll */
+.panel-casos-activos {
+    display: flex;
+    flex-direction: column;
+    padding: var(--espacio-4) var(--espacio-4) 0;
+    overflow: hidden;
+}
+
+.selector-compacto {
+    width: auto;
+    padding: 4px 28px 4px 8px;
+    font-size: var(--texto-pequeno);
+    min-height: auto;
+    height: 32px;
+    border: 1px solid var(--color-borde-suave);
+    border-radius: var(--radio-md);
+    background-color: var(--color-superficie);
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Efecto suave al hacer clic/enfocar, usando el color primario de tu tema */
+.selector-compacto:focus, 
+.selector-compacto:focus-visible {
+    outline: none;
+    border-color: var(--color-primario);
+}
+
+.lista-casos-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: var(--espacio-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-3);
+    margin-top: var(--espacio-3);
+    /* Ocultar barra de scroll para limpieza visual */
+    scrollbar-width: none;
+}
+.lista-casos-scroll::-webkit-scrollbar { display: none; }
+
+/* Tarjetas individuales de cada caso */
+.tarjeta-caso-monitoreo {
+    padding: var(--espacio-3);
+    border: 1px solid var(--color-borde-suave);
+    border-radius: var(--radio-md);
+    background-color: var(--color-superficie);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.tarjeta-caso-monitoreo:hover {
+    border-color: var(--color-acento-3);
+    background-color: var(--color-fondo-claro);
+}
+
+.tarjeta-caso-monitoreo.seleccionado {
+    border-color: var(--color-primario);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primario) 20%, transparent);
+    background-color: var(--color-fondo-claro);
+}
+
+.caso-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--espacio-2);
+}
+
+.caso-nombre {
+    font-size: var(--texto-ui);
+    font-weight: var(--peso-negrita);
+    color: var(--color-titulo);
+}
+
+.caso-detalle {
+    font-size: var(--texto-pequeno);
+    color: var(--color-texto-secundario);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Panel Derecho: Mapa Maestro */
+.panel-mapa-maestro {
+    display: flex;
+    flex-direction: column;
+}
+
+.acciones-cabecera-mapa {
+    display: flex;
+    align-items: center;
+}
+
+.mapa-panel.mapa-monitoreo {
+    flex: 1;
+    position: relative;
+    border-top: 1px solid var(--color-borde-suave);
+    border-bottom: 1px solid var(--color-borde-suave);
+    border-radius: 0;
+}
+
+.lienzo-mapa-monitoreo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+.mapa-pie-ubicacion {
+    padding: var(--espacio-4) var(--espacio-5); /* Aproximadamente 16px 20px */
+    background-color: var(--color-blanco);
+    font-size: var(--texto-pequeno);
+    color: var(--color-texto-principal);
+    line-height: 1.4; /* Mejora la lectura en pantallas estrechas */
+}
+
+/* Ajustes Responsive */
+@media (max-width: 1024px) {
+    .fila-monitoreo-maestra {
+        grid-template-columns: 300px 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .fila-monitoreo-maestra {
+        display: flex;
+        flex-direction: column-reverse; /* El mapa arriba, la lista abajo */
+    }
+    
+    .panel-mapa-maestro {
+        height: 400px; /* Altura fija para el mapa en celular */
+        min-height: 400px;
+    }
+    
+    .panel-casos-activos {
+        height: 350px; /* Altura fija para la lista con scroll */
+    }
+}
+
+/* ---------- C3. Historial de Avisos ---------- */
+.filtros-barra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-3);
+  margin-bottom: var(--espacio-5);
+}
+.aviso-fila { align-items: flex-start; }
+.aviso-contenido { display: flex; gap: var(--espacio-3); }
+
+/* ---------- C4. Mi Cuenta ---------- */
+.usuario-perfil-enlace.cuenta-activa { background-color: var(--color-velo-sobre-primario); }
+.cuenta-nombre { margin-top: var(--espacio-4); margin-bottom: var(--espacio-2); }
+.cuenta-insignia { margin-bottom: var(--espacio-4); }
+.cuenta-cerrar-sesion { margin-top: var(--espacio-6); }
+.cuenta-columna { gap: var(--espacio-5); }
+
+/* ---------- C5. Sala de Crisis ---------- */
+.nav-item.nav-crisis {
+  background-color: var(--color-alerta-roja);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-blanco) 25%, transparent);
+}
+.encabezado-estado-pildora.estado-alerta {
+  background-color: var(--color-alerta-roja);
+  border-color: var(--color-alerta-roja);
+  color: var(--color-blanco);
+}
+
+/* Tarjeta de emergencia */
+.caja-emergencia {
+  background-color: var(--color-peligro-fondo);
+  border-color: var(--color-alerta-roja);
+}
+.estado-etiqueta.inminente {
+  display: inline-block;
+  margin-bottom: var(--espacio-3);
+  background-color: var(--color-alerta-roja);
+  color: var(--color-blanco);
+}
+.emergencia-titulo {
+  margin-bottom: var(--espacio-2);
+  font-size: var(--texto-seccion);
+  color: var(--color-peligro-texto);
+}
+.emergencia-detalle { margin-top: 0; color: var(--color-peligro-texto); }
+.emergencia-coordenadas { margin-top: var(--espacio-2); color: var(--color-alerta-roja-hover); }
+.resumen-titulo {
+  display: block;
+  margin-bottom: var(--espacio-1);
+  color: var(--color-primario);
+}
+
+/* Botones de respuesta y de llamada */
+.acciones-respuesta { gap: var(--espacio-3); margin-top: auto; }
+.acciones-llamada { gap: var(--espacio-3); margin-top: var(--espacio-3); }
+.btn-llamada { background-color: var(--color-acento-4); }
+.btn-llamada:hover { background-color: var(--color-primario); }
+
+.respondientes-contenido { padding: 0 var(--espacio-5) var(--espacio-5); }
+
+/* Aviso de llamadas realizadas (lo pinta app.js) */
+.aviso-aut {
+  margin-top: var(--espacio-3);
+  padding: var(--espacio-3) var(--espacio-4);
+  border-left: 4px solid var(--color-alerta-roja);
+  border-radius: var(--radio-md);
+  background-color: var(--color-fondo-claro);
+  font-size: var(--texto-ui);
+  font-weight: var(--peso-negrita);
+  color: var(--color-titulo);
+}
+
+/* Marcadores Leaflet en Sala de Crisis */
+.marcador-crisis {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: white;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+}
+
+.marcador-alerta-viva {
+    background-color: var(--color-alerta-roja);
+    border: 3px solid white;
+}
+
+/* Efecto de pulso en vivo para la alerta */
+@keyframes pulso-alerta-mapa {
+    0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+    70% { box-shadow: 0 0 0 20px rgba(239, 68, 68, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+
+.pulso-activo {
+    animation: pulso-alerta-mapa 1.5s infinite;
+}
+
+.marcador-unidad {
+    background-color: var(--color-primario);
+    border: 2px solid white;
+}
+
+.contenedor-mapa.mapa-panel.mapa-crisis {
+    flex: 1; /* Ocupa el espacio restante de la tarjeta */
+    min-height: 300px; /* Altura mínima obligatoria */
+    position: relative;
+    border-top: 1px solid var(--color-borde-suave);
+    border-radius: 0 0 var(--radio-lg) var(--radio-lg); /* Respeta los bordes de la tarjeta */
+}
+
+/* Contenedor interno del mapa de Leaflet */
+.lienzo-mapa-crisis {
+    width: 100%;
+    height: 100%;
+    min-height: 300px; /* Refuerzo de altura mínima */
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+/* Nuevo contenedor para el mapa a lo ancho de la pantalla */
+.tarjeta-mapa-ancho-completo {
+    width: 100%;
+    min-height: 350px; /* Altura forzada para el padre */
+    border: 1px solid var(--color-borde-suave);
+    border-radius: var(--radio-lg);
+    background-color: var(--color-superficie);
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+    margin-top: var(--espacio-5);
+}
+
+.mapa-crisis-ancho {
+    width: 100%;
+    flex: 1;
+    min-height: 350px !important; /* Blinda contra global.css en móviles */
+    position: relative;
+    display: block;
+}
+
+.lienzo-mapa-crisis {
+    width: 100%;
+    height: 100%;
+    min-height: 350px !important;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+/* --- Comportamiento Responsive para Sala de Crisis --- */
+@media (max-width: 900px) {
+    .fila-tarjetas-crisis {
+        display: flex;
+        flex-direction: column;
+        gap: var(--espacio-4);
+    }
+    
+    .tarjeta-altura-completa {
+        height: auto; /* Libera la altura fija en móviles */
+    }
+    
+    .lista-contactos-scroll {
+        height: auto;
+        max-height: 300px; /* Evita que la lista sea infinita en celular */
+    }
+    
+    .tarjeta-mapa-ancho-completo {
+        margin-top: 0;
+    }
+}
+
+
+/* =========================================================
+  D. SEGURIDAD PATRIMONIAL
+  Pantallas: Bandeja de alertas, Mapa perimetral, Analítica,
+  Historial, Configuración y Perfil del agente.
+========================================================= */
+
+/* ---------- D1. Analítica ---------- */
+.tarjeta-metrica { gap: var(--espacio-3); }
+.metrica-encabezado { display: flex; align-items: center; justify-content: space-between; gap: var(--espacio-3); }
+.metrica-valor { font-size: var(--texto-subtitulo); font-weight: var(--peso-negrita); color: var(--color-titulo); line-height: 1.2; }
+
+.anuncio-protegido {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  padding: 8px 14px;
+  border-radius: var(--radio-pildora);
+  background-color: var(--color-exito-fondo);
+  color: var(--color-exito-texto);
+  font-size: var(--texto-pequeno);
+  font-weight: var(--peso-negrita);
+}
+
+/* Selector de campus del encabezado (Bandeja y Mapa perimetral) */
+.selector-campus { width: auto; font-weight: var(--peso-negrita); }
+
+/* ---------- D2. Mapa perimetral (Leaflet) ---------- */
+.tarjeta-mapa { padding: 0; gap: 0; overflow: hidden; }
+.contenedor-mapa > #mapa-zonas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.panel-filtros {
+  position: absolute;
+  top: var(--espacio-4);
+  right: var(--espacio-4);
+  width: min(280px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  overflow-y: auto;
+  padding: var(--espacio-4);
+  background-color: var(--color-velo-claro);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+  box-shadow: var(--sombra-flotante);
+  z-index: var(--z-panel-mapa);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+.panel-filtros h3 { font-size: var(--texto-ui); font-weight: var(--peso-negrita); color: var(--color-titulo); }
+.grupo-filtro { display: flex; flex-direction: column; gap: 6px; }
+.grupo-filtro label { font-size: var(--texto-pequeno); font-weight: var(--peso-negrita); color: var(--color-texto-secundario); }
+.selector-filtro {
+  width: 100%;
+  min-height: var(--zona-tactil-min);
+  padding: 8px 12px;
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+  background-color: var(--color-superficie);
+  color: var(--color-texto-principal);
+  font-size: var(--texto-ui);
+}
+.btn-aplicar-filtros { margin-top: var(--espacio-3); padding: var(--espacio-2); }
+
+.leyenda-mapa {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--espacio-3);
+  padding: var(--espacio-4) var(--espacio-6);
+  font-size: var(--texto-pequeno);
+}
+.leyenda-izquierda { display: flex; align-items: center; flex-wrap: wrap; gap: var(--espacio-4); }
+.leyenda-titulo { font-weight: var(--peso-negrita); color: var(--color-titulo); }
+.item-leyenda { display: inline-flex; align-items: center; gap: 6px; }
+.leyenda-derecha { color: var(--color-texto-secundario); font-weight: var(--peso-negrita); }
+
+/* Clase para ocultar el panel de filtros mediante toggle */
+.panel-filtros.oculto {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-10px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+/* Transición suave por defecto */
+.panel-filtros {
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+/* Ajustes de tipografía para los popups de Leaflet en este mapa */
+.leaflet-popup-content b {
+    font-size: var(--texto-ui);
+    color: var(--color-titulo);
+    display: block;
+    margin-bottom: 4px;
+}
+.leaflet-popup-content p {
+    margin: 2px 0;
+    font-size: var(--texto-pequeno);
+    color: var(--color-texto-secundario);
+}
+
+/* ---------- D3. Bandeja de alertas ---------- */
+/* Borde izquierdo de estado en las tarjetas de alerta (rojo = pendiente, verde = atendida) */
+.ruta-opcion-tarjeta.alerta-tarjeta-roja { border-left: 4px solid var(--color-alerta-roja); }
+.ruta-opcion-tarjeta.alerta-tarjeta-verde { border-left: 4px solid var(--color-alerta-verde); }
+
+.mapa-ruta-marco {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  min-height: 300px;
+  margin-bottom: var(--espacio-5);
+  overflow: hidden;
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+  background-color: var(--color-fondo-claro);
+}
+.mapa-ruta-marco > #map { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* Detalle de la alerta seleccionada */
+.detalle-titulo { margin: var(--espacio-3) 0 var(--espacio-1); font-size: var(--texto-cuerpo); color: var(--color-titulo); }
+.detalle-direccion { font-size: var(--texto-pequeno); color: var(--color-texto-secundario); }
+.detalle-coordenadas { margin-bottom: 10px; font-size: var(--texto-pequeno); text-align: center; color: var(--color-texto-secundario); }
+
+/* ---------- D4. Historial de PDF exportados ---------- */
+.filtro-meses {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  min-height: var(--zona-tactil-min);
+  padding: 0 14px;
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+  background-color: var(--color-superficie);
+  color: var(--color-primario);
+}
+.filtro-meses select {
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: var(--texto-pequeno);
+  font-weight: var(--peso-negrita);
+}
+
+.filtro-meses:focus-within {
+  outline: 3px solid var(--color-foco);
+  outline-offset: 0;
+  border-color: var(--color-foco);
+}
+
+.lista-reportes-pdf { overflow-y: auto; flex-grow: 1; }
+.tarjeta-pdf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--espacio-3);
+  padding: 14px var(--espacio-4);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+  background-color: var(--color-fondo-claro);
+  margin-bottom: var(--espacio-3);
+}
+.pdf-info { display: flex; align-items: center; gap: var(--espacio-5); min-width: 0; }
+.pdf-detalles { min-width: 0; }
+.pdf-detalles h4 { font-size: var(--texto-ui); color: var(--color-titulo); overflow-wrap: anywhere; }
+.pdf-detalles p { font-size: var(--texto-pequeno); color: var(--color-texto-secundario); }
+.pdf-acciones { display: flex; align-items: center; gap: var(--espacio-2); }
+.btn-ver-pdf {
+  width: var(--zona-tactil-min);
+  height: var(--zona-tactil-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+  background-color: var(--color-superficie);
+  color: var(--color-primario);
+}
+.btn-ver-pdf:hover { background-color: var(--color-fondo-claro); }
+.pie-tabla {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--espacio-3);
+  margin-top: var(--espacio-4);
+  padding-top: var(--espacio-4);
+  border-top: 1px solid var(--color-borde-suave);
+  font-size: var(--texto-pequeno);
+  color: var(--color-texto-secundario);
+}
+
+/* Tamaño extendido para el visor de PDF */
+.modal-caja.modal-pdf {
+    max-width: 900px;
+    width: 95%;
+}
+
+.modal-caja.modal-pdf {
+    max-width: 900px;
+    width: 95%;
+}
+
+@media (max-width: 768px) {
+    .modal-cuerpo {
+        height: 450px !important; /* Ajuste para pantallas pequeñas */
+    }
+}
+
+@media (max-width: 768px) {
+    .modal-cuerpo {
+        height: 450px !important; /* Ajuste para pantallas pequeñas */
+    }
+}
+
+/* ---------- D5. Configuración del campus ---------- */
+/* Usa .lista-opciones-config, .fila-configuracion e .info-configuracion de global.css */
+
+/* ---------- D6. Perfil del agente ---------- */
+.perfil-codigo-agente { margin-top: 10px; }
+.perfil-tarjeta-amplia { gap: var(--espacio-6); }
+.perfil-cabecera-seccion { display: flex; align-items: center; gap: 10px; }
+.perfil-cabecera-seccion .icono { color: var(--color-primario); }
+.perfil-dato-caja-suave { background-color: var(--color-fondo-claro); }
+.perfil-dato-valor-menor { font-size: var(--texto-pequeno); }
+
+/* ---------- D7. Responsive de Seguridad ---------- */
+@media (max-width: 700px) {
+  /* El panel de filtros baja debajo del mapa para no taparlo
+     (el .contenedor-mapa en columna invertida está en global.css) */
+  .contenedor-mapa > #mapa-zonas { position: relative; min-height: 320px; }
+  .panel-filtros { position: static; width: 100%; max-height: none; border-radius: 0; border-width: 1px 0 0; box-shadow: none; }
+  .leyenda-mapa { padding: var(--espacio-4); }
+}

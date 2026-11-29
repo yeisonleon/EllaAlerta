@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>EllaAlerta — Crear cuenta</title>
+        <meta name="description" content="Crea tu cuenta de estudiante UPC en EllaAlerta.">
+        <link rel="icon" href="assets/img/logo.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/global.css">
+        <link rel="stylesheet" href="css/especifico.css">
+    </head>
+    <body class="pagina-publica">
+        <div class="publica-contenedor">
+            <header class="publica-encabezado">
+                <a class="publica-marca" href="index.html" aria-label="Volver a la portada">
+                    <svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                    <img src="assets/img/logo.png" alt="">
+                    <span>EllaAlerta</span>
+                </a>
+            </header>
+
+            <main class="auth-diseno">
+                <section class="auth-lateral">
+                    <h1 class="portada-titulo">Tu seguridad y tranquilidad son nuestra prioridad</h1>
+                    <p class="portada-lema">Crea tu cuenta con tu correo institucional y configura tu red de confianza en minutos.</p>
+                </section>
+
+                <section class="auth-principal">
+                    <nav class="auth-pestanas" aria-label="Acceso">
+                        <a class="auth-pestana" href="login.html">Iniciar sesión</a>
+                        <a class="auth-pestana activo" href="seleccion-perfil.html" aria-current="page">Crear cuenta</a>
+                    </nav>
+                    <form id="formRegistro" class="tarjeta-base auth-tarjeta">
+                        <div>
+                            <h2 class="tarjeta-titulo">Crea tu cuenta de estudiante</h2>
+                            <p class="tarjeta-subtitulo">El registro es exclusivo para estudiantes con correo institucional.</p>
+                        </div>
+
+                        <div class="grupo-formulario">
+                            <label class="etiqueta-formulario" for="regNombre">Nombre completo</label>
+                            <div class="auth-campo">
+                                <svg class="icono icono-campo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                <input class="control-formulario" type="text" id="regNombre" name="nombre" required autocomplete="name" placeholder="Ej. Daniela Mendoza">
+                            </div>
+                        </div>
+
+                        <div class="grupo-formulario">
+                            <label class="etiqueta-formulario" for="regCorreo">Correo institucional <span aria-hidden="true">(@upc.edu.pe)</span></label>
+                            <div class="auth-campo">
+                                <svg class="icono icono-campo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22 6 12 13 2 6"/></svg>
+                                <input class="control-formulario" type="email" id="regCorreo" name="correo" required autocomplete="email" placeholder="u2025xxxxx@upc.edu.pe">
+                            </div>
+                        </div>
+
+                        <div class="grupo-formulario">
+                            <label class="etiqueta-formulario" for="regClave">Contraseña (mínimo 8 caracteres)</label>
+                            <div class="auth-campo con-ver">
+                                <svg class="icono icono-campo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                                <input class="control-formulario" type="password" id="regClave" name="clave" required minlength="8" autocomplete="new-password" placeholder="••••••••">
+                                <button type="button" class="btn-ver-clave" data-ver-clave="regClave" aria-label="Mostrar contraseña" aria-pressed="false"><svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                            </div>
+                        </div>
+
+                        <label class="auth-consentimiento">
+                            <input type="checkbox" name="consentimiento" required>
+                            <span>Acepto los Términos, la Política de Privacidad y el consentimiento informado de ubicación en emergencias.</span>
+                        </label>
+
+                        <p id="authError" class="auth-error oculto" role="alert"></p>
+                        <button type="submit" class="btn-primario completo">Finalizar registro</button>
+                    </form>
+                    <p class="auth-legal">Al ingresar, aceptas nuestros <a href="assets/docs/terminos-privacidad.pdf">Términos y Política de Privacidad</a></p>
+                </section>
+            </main>
+        </div>
+
+        <div id="notificacionGlobal" class="notificacion" role="status" aria-live="polite"></div>
+        <script src="js/auth.js"></script>
+    </body>
+</html>

@@ -1,36 +1,14 @@
-/* =========================================================
-   EllaAlerta · app.js  (JavaScript unificado · arquitectura MPA)
-
-   Un solo archivo para los 3 segmentos. Se carga en TODAS las
-   pantallas y cada pantalla activa únicamente su propio código:
-   la página se identifica por la carpeta y el nombre del archivo
-   (p. ej. /estudiante/alerta.html → segmento "estudiante", página "alerta").
-   Opcional: <body data-pagina="alerta"> fuerza el nombre de la página.
-
-   ÍNDICE
-     0. Núcleo y utilidades
-     1. FUNCIONES GLOBALES (compartidas por los 3 segmentos)
-        1.1 Almacenamiento   1.2 Toast        1.3 Modales y capas
-        1.4 Menú lateral     1.5 Cerrar sesión
-        1.6 Mapas (Leaflet)  1.7 Helpers de UI
-     2. ESTUDIANTE
-     3. RED DE APOYO
-     4. SEGURIDAD
-     5. PÚBLICO (login)
-     6. ARRANQUE
-========================================================= */
+// EllaAlerta - Script unificado
 (function () {
   'use strict';
 
-  /* =======================================================
-     0. NÚCLEO Y UTILIDADES
-  ======================================================= */
+  // === PÁGINAS: todas las que cargan app.js (estudiante/, red-confianza/ y seguridad/) ===
+  // Núcleo y utilidades
   const $ = (id) => document.getElementById(id);
   const qs = (sel, raiz) => (raiz || document).querySelector(sel);
   const qsa = (sel, raiz) => Array.from((raiz || document).querySelectorAll(sel));
 
-  /* addEventListener tolerante: acepta un id o un elemento y no falla si no existe.
-     Devuelve true si el elemento existía. */
+  // Listener tolerante
   function on(destino, evento, fn, opciones) {
     const el = typeof destino === 'string' ? $(destino) : destino;
     if (!el) return false;
@@ -38,18 +16,18 @@
     return true;
   }
 
-  /* Escapa texto antes de meterlo en innerHTML (nombres, teléfonos, etc.) */
+  // Escapar HTML
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  /* Marca solo un elemento del grupo con la clase indicada */
+  // Elegir elemento activo
   const elegir = (nodos, clase, elegido) => nodos.forEach((n) => n.classList.toggle(clase, n === elegido));
 
-  /* Iniciales de un nombre: "Rosa Quispe" → "RQ" */
+  // Iniciales de nombre
   const iniciales = (n) => String(n).trim().split(/\s+/).slice(0, 2)
     .map((w) => (w[0] || '').toUpperCase()).join('');
 
-  /* Contexto de la página actual (segmento + nombre de archivo) */
+  // Contexto de página
   const CTX = (() => {
     const partes = location.pathname.split('/').filter(Boolean).map((p) => {
       try { return decodeURIComponent(p); } catch (e) { return p; }
@@ -63,13 +41,11 @@
     return { pagina, carpeta, segmento, raiz: segmento === 'publico' ? '' : '../' };
   })();
 
-  /* =======================================================
-     1. FUNCIONES GLOBALES
-  ======================================================= */
+  // Funciones globales
 
-  /* ---------- 1.1 Almacenamiento (JSON seguro) ---------- */
+  // Almacenamiento local
   const CLAVES = {
-    contactos: 'ellaAlertaContacts',        // (mismas claves que el JS original del estudiante)
+    contactos: 'ellaAlertaContacts',
     patron: 'ellaAlertaPattern',
     prefs: 'ellaAlertaPrefs',
     apoyoPerfil: 'ellaAlertaApoyoPerfil',
@@ -90,15 +66,15 @@
       catch (e) { return false; }
     },
     borrar(clave, sesion) {
-      try { (sesion ? sessionStorage : localStorage).removeItem(clave); } catch (e) { /* sin acceso */ }
+      try { (sesion ? sessionStorage : localStorage).removeItem(clave); } catch (e) { }
     }
   };
 
-  /* ---------- 1.2 Toast (notificación) ---------- */
+  // Notificación toast
   let temporizadorToast;
   function mostrarToast(mensaje, ms) {
     let t = $('notificacionGlobal');
-    if (!t) {   // las páginas de Red de apoyo y Seguridad no lo traen: se crea al vuelo
+    if (!t) {
       t = document.createElement('div');
       t.id = 'notificacionGlobal';
       t.className = 'notificacion';
@@ -112,7 +88,8 @@
     temporizadorToast = setTimeout(() => t.classList.remove('visible'), ms || 3200);
   }
 
-  /* ---------- 1.3 Modales y capas (modal, calculadora camuflaje) ---------- */
+  // === PÁGINAS: canales-ayuda.html, privacidad.html, red-confianza.html, reporte.html, seguridad/historial.html ===
+  // Modales y capas
   let focoPrevio = null;
   function abrirModal(id) {
     const m = $(id);
@@ -128,12 +105,14 @@
     m.classList.remove('abierto');
     if (focoPrevio && typeof focoPrevio.focus === 'function') focoPrevio.focus();
   }
-  /* Abre/cierra un modal con 2 botones (ids) */
+  // Enlazar modal
   function enlazarModal(idAbrir, idCerrar, idModal) {
     on(idAbrir, 'click', () => abrirModal(idModal));
     on(idCerrar, 'click', () => cerrarModal(idModal));
   }
-  /* Esc y clic en el fondo oscuro cierran cualquier modal/capa abierta */
+
+  // === PÁGINAS: todas las que cargan app.js (estudiante/, red-confianza/ y seguridad/) ===
+  // Cerrar capas con Esc
   function iniciarCapas() {
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
@@ -145,11 +124,12 @@
     });
   }
 
-  /* ---------- 1.4 Menú lateral (botón de 3 líneas, solo móvil) ---------- */
+  // === PÁGINAS: todas las que tienen menú lateral (todas excepto entrenamiento.html) ===
+  // Menú lateral
   function iniciarMenu() {
     const entorno = qs('.entorno-estudiante');
     const boton = $('btnMenu');
-    if (!entorno || !boton) return;                 // p. ej. entrenamiento.html no tiene menú
+    if (!entorno || !boton) return;
     const movil = window.matchMedia('(max-width: 900px)');
     const abrir = (visible) => {
       entorno.classList.toggle('menu-abierto', visible);
@@ -163,38 +143,25 @@
     else if (movil.addListener) movil.addListener(() => abrir(false));
   }
 
-  /* ---------- 1.5 Cerrar sesión (los 3 segmentos) ---------- */
-  /*function iniciarCerrarSesion() {
-    const botones = qsa('#btnCerrarSesion, .cuenta-cerrar-sesion');
-    botones.forEach((b) => {
-      b.removeAttribute('onclick');                 // quita el onclick inline (apuntaba a inicio-sesion.html)
-      b.addEventListener('click', () => {
-        mostrarToast('Cerrando sesión...');
-        [CLAVES.apoyoEstado, CLAVES.apoyoLlamadas, CLAVES.segAtendidas].forEach((k) => Almacen.borrar(k, true));
-        setTimeout(() => { location.href = b.dataset.destino || (CTX.raiz + 'login.html'); }, 900);
-      });
-    });
-  }*/
-  /* ---------- 1.5 Cerrar sesión (los 3 segmentos) ---------- */
+  // Cerrar sesión
   function iniciarCerrarSesion() {
     const botones = qsa('#btnCerrarSesion, .cuenta-cerrar-sesion');
     botones.forEach((b) => {
-      b.removeAttribute('onclick');                 // quita el onclick inline
+      b.removeAttribute('onclick');
       b.addEventListener('click', () => {
         mostrarToast('Cerrando sesión...');
         
-        // 1. Limpiamos variables de estado de la interfaz
         [CLAVES.apoyoEstado, CLAVES.apoyoLlamadas, CLAVES.segAtendidas].forEach((k) => Almacen.borrar(k, true));
         
-        // 2. ¡CORRECCIÓN! Borramos la sesión real para evitar el rebote de auth.js
         Almacen.borrar('ea_uid', true); 
         
-        // 3. Redirigimos a la pantalla inicial (index.html)
         setTimeout(() => { location.href = b.dataset.destino || (CTX.raiz + 'index.html'); }, 900);
       });
     });
   }
 
+  // === PÁGINAS: rutas.html, centro-monitoreo.html, sala-crisis.html, bandeja-alerta.html, mapa-perimetral.html ===
+  // Crear mapa Leaflet
   function crearMapa(idContenedor, centro, zoom) {
     if (!$(idContenedor)) return null;
     if (typeof L === 'undefined') {
@@ -203,7 +170,7 @@
     }
     const mapa = L.map(idContenedor).setView(centro, zoom);
     
-    // NUEVO PROVEEDOR: Esri World Street Map (Estable, sin API Key y sin bloqueos)
+    // Capa base del mapa
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
       maxZoom: 19,
       attribution: '&copy; Esri &mdash; Source: Esri, iPC, NAVTEQ, USGS, Intermap, METI, NRCAN, TomTom'
@@ -211,17 +178,22 @@
     
     return mapa;
   }
-  /* Leaflet necesita recalcular el tamaño si el contenedor cambió/aparece tarde */
+
+  // === PÁGINAS: bandeja-alerta.html, sala-crisis.html ===
+  // Refrescar tamaño del mapa
   const refrescarMapa = (mapa) => { if (mapa) setTimeout(() => mapa.invalidateSize(), 100); };
 
-  /* ---------- 1.7 Helpers de UI ---------- */
-  /* Vibración (respeta el interruptor de Configuración y Discreción) */
+  // Helpers de UI
+  // === PÁGINAS: alerta.html, entrenamiento.html ===
+  // Vibración del dispositivo
   function vibrar(ms) {
     const prefs = Almacen.leer(CLAVES.prefs) || {};
     if (prefs.vibracion === false) return;
     if (navigator.vibrate) navigator.vibrate(ms);
   }
-  /* Botones de filtro: el activo es .btn-primario, el resto .btn-secundario */
+
+  // === PÁGINAS: bandeja-alerta.html, estudiante/historial.html, historial-avisos.html ===
+  // Marcar filtro activo
   function marcarFiltroActivo(botones, activo) {
     botones.forEach((b) => {
       const es = b === activo;
@@ -230,13 +202,15 @@
       b.setAttribute('aria-pressed', String(es));
     });
   }
-  /* Rellena "ranuras" (cápsulas) con una secuencia de teclas */
+
+  // === PÁGINAS: patron-botones.html, tutorial-memoria.html ===
+  // Llenar ranuras
   function llenarRanuras(ranuras, secuencia, ajustarAncho) {
     ranuras.forEach((r, i) => {
       const t = secuencia[i] || '';
       r.textContent = t;
       r.classList.toggle('completada', !!t);
-      if (ajustarAncho) {          // el HTML fija width:50px en línea para las vacías
+      if (ajustarAncho) {
         r.style.width = t ? 'auto' : '50px';
         r.style.padding = t ? '0 16px' : '';
       }
@@ -244,32 +218,38 @@
   }
 
 
-  /* =======================================================
-     2. ESTUDIANTE
-  ======================================================= */
+  // Segmento estudiante
 
-  /* ---------- Datos y utilidades propias del estudiante ---------- */
+  // === PÁGINAS: agregar-contacto.html, red-confianza.html ===
+  // Datos del estudiante
   const CONTACTOS_BASE = [
     { id: 1, initial: 'M', name: 'Mamá (Mariana)', permission: 'Primera Respuesta', status: 'Activo', phone: '+51 999 112 233' },
     { id: 2, initial: 'Y', name: 'Kelly (Hermana)', permission: 'Alertas + Trayectos', status: 'Activo', phone: '+51 988 445 566' },
     { id: 3, initial: 'A', name: 'Araceli (Compañera)', permission: 'Solo Alertas', status: 'Pendiente', phone: '+51 977 889 900' }
   ];
-  /* Solo usa los de ejemplo si nunca se guardó nada (una lista vacía es válida) */
+  // Cargar contactos
   const cargarContactos = () => {
     const g = Almacen.leer(CLAVES.contactos);
     return Array.isArray(g) ? g : CONTACTOS_BASE.map((c) => ({ ...c }));
   };
+
+  // === PÁGINAS: todas las de estudiante/ con menú lateral (todas excepto entrenamiento.html) ===
+  // Insignia de contactos
   function actualizarInsigniaContactos() {
     const el = $('insigniaContactosLateral');
     const g = Almacen.leer(CLAVES.contactos);
     if (el && Array.isArray(g)) el.textContent = g.filter((c) => c.status === 'Activo').length;
   }
+
+  // === PÁGINAS: agregar-contacto.html, red-confianza.html ===
+  // Guardar contactos
   function guardarContactos(lista) {
     Almacen.guardar(CLAVES.contactos, lista);
     actualizarInsigniaContactos();
   }
 
-  /* ---------- Alerta SOS + modo camuflaje (alerta.html) ---------- */
+  // === PÁGINA: alerta.html ===
+  // Alerta SOS y camuflaje
   function iniciarAlerta() {
     const btn = $('btnSosMantener'), relleno = $('progresoMantenerRelleno'), estado = $('estadoSosMantener');
     if (!btn || !relleno || !estado) return;
@@ -322,7 +302,7 @@
     window.addEventListener('mouseup', soltar);
     window.addEventListener('touchend', soltar);
     window.addEventListener('touchcancel', soltar);
-    // Teclado (Espacio / Enter mantenidos): el SOS también debe poder activarse sin ratón
+    // Activar SOS con teclado
     btn.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) empezar(e); });
     btn.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') soltar(); });
     btn.addEventListener('blur', soltar);
@@ -335,7 +315,7 @@
       mostrarToast('Alerta SOS cancelada');
     });
 
-    /* Modo Camuflaje (calculadora). Esc lo cierra desde iniciarCapas() */
+    // Modo camuflaje
     const capa = $('capaCamuflaje'), pantalla = $('pantallaCalculadora');
     on('btnActivarCamuflaje', 'click', () => { if (capa) capa.classList.add('abierto'); });
     on('btnSalirCamuflaje', 'click', () => { if (capa) capa.classList.remove('abierto'); });
@@ -343,7 +323,7 @@
     let expr = '';
     const evaluar = (e) => {
       if (!e) return '0';
-      if (!/^[\d+\-*/.]+$/.test(e)) return '';                       // solo dígitos y operadores
+      if (!/^[\d+\-*/.]+$/.test(e)) return '';
       try {
         const r = Function('"use strict"; return (' + e + ')')();
         return Number.isFinite(r) ? String(+r.toFixed(10)) : 'Error';
@@ -359,7 +339,8 @@
     }));
   }
 
-  /* ---------- Rutas y trayecto seguro (rutas.html) ---------- */
+  // === PÁGINA: rutas.html ===
+  // Rutas y trayecto seguro
   function iniciarRutas() {
     const iluminada = $('opcionIluminada'), corta = $('opcionCorta');
     const inputDestino = $('entradaDestino');
@@ -374,17 +355,17 @@
     let marcadorDestino = null;
     let rutasActuales = { corta: null, iluminada: null };
     let timerBusqueda;
-    let capaMarcadoresSeguros = null; // Grupo para limpiar marcadores previos
-    let destinoSeleccionado = false;  // Evita clics en tarjetas sin destino
+    let capaMarcadoresSeguros = null;
+    let destinoSeleccionado = false;
 
-    const origen = [-12.0768, -77.0935]; // UPC San Miguel
+    const origen = [-12.0768, -77.0935];
 
-    // Utilidad: Crear iconos de Leaflet
+    // Crear iconos Leaflet
     const crearIcono = (clase, svg) => L.divIcon({ 
         className: `marcador-personalizado ${clase}`, html: svg, iconSize: [32, 32], iconAnchor: [16, 16] 
     });
 
-    // 1. Inicializar Mapa (Estado Limpio)
+    // Mapa Leaflet - Rutas
     if ($('mapa-rutas-estudiante')) {
         mapaEstudiante = crearMapa('mapa-rutas-estudiante', origen, 16);
         
@@ -393,20 +374,17 @@
         
         capaMarcadoresSeguros = L.layerGroup().addTo(mapaEstudiante);
 
-        // Cargar Puntos Seguros del Origen al abrir la app
         cargarPuntosSeguros(origen[0], origen[1]);
     }
 
-    // 2. Consulta a Overpass API (Puntos Seguros Dinámicos)
+    // Overpass - Puntos seguros
     async function cargarPuntosSeguros(lat, lng) {
         if (!listaPuntosHTML || !mapaEstudiante) return;
         
-        // Indicador de carga
         listaPuntosHTML.innerHTML = '<p style="font-size: 0.85rem; color: var(--color-texto-secundario);">Buscando lugares seguros cercanos (1km)...</p>';
         capaMarcadoresSeguros.clearLayers();
 
         try {
-            // Consulta Overpass QL: Comisarías, Hospitales, Clínicas o Farmacias en radio de 1000m
             const query = `[out:json][timeout:10];(node["amenity"~"police|hospital|clinic|pharmacy"](around:1000,${lat},${lng}););out 4;`;
             const url = `https://overpass-api.de/api/interpreter?data=${encodeURIComponent(query)}`;
             
@@ -420,7 +398,7 @@
                 return;
             }
 
-            // Procesar y ordenar resultados por distancia real
+            // Ordenar por distancia
             const lugares = data.elements.map(nodo => {
                 const distanciaMetros = mapaEstudiante.distance([lat, lng], [nodo.lat, nodo.lon]);
                 return {
@@ -432,7 +410,7 @@
                 };
             }).sort((a, b) => a.distancia - b.distancia);
 
-            // Renderizar HTML y Marcadores
+            // Renderizar lista y marcadores
             const marcadoresInteractivos = {};
 
             lugares.forEach(p => {
@@ -445,7 +423,7 @@
                     ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l2-5h14l2 5"></path><path d="M4 9v11h16V9"></path></svg>`
                     : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>`;
                 
-                // 2.1 Agregar al HTML
+                // Agregar a lista
                 const div = document.createElement('div');
                 div.className = 'lugar-seguro-fila';
                 div.style.cursor = 'pointer';
@@ -460,14 +438,14 @@
                     <span class="estado-etiqueta ${esComercial ? 'registrada' : 'finalizada'}">${esComercial ? 'Comercio' : 'Oficial'}</span>
                 `;
                 
-                // 2.2 Agregar al Mapa (Leaflet)
+                // Agregar marcador
                 const m = L.marker([p.lat, p.lng], { icon: crearIcono(claseMarcador, svgLista) })
                            .addTo(capaMarcadoresSeguros)
                            .bindPopup(`<b>${esc(nombreMostrar)}</b><br>A ${p.distancia} m.`);
                 
                 marcadoresInteractivos[nombreMostrar] = m;
 
-                // Interacción lista -> mapa
+                // Lista y mapa
                 div.addEventListener('click', () => {
                     mapaEstudiante.flyTo([p.lat, p.lng], 18, { duration: 1.2 });
                     m.openPopup();
@@ -483,7 +461,7 @@
     }
 
     
-    // 3. Consulta a OSRM para Rutas Reales (Con punto de desvío forzado)
+    // OSRM - Rutas reales
     async function calcularRutasOSRM(destinoLat, destinoLng, nombreDestino) {
         try {
             const lon1 = origen[1], lat1 = origen[0];
@@ -492,30 +470,26 @@
             const origenStr = `${lon1},${lat1}`;
             const destinoStr = `${lon2},${lat2}`;
 
-            // Petición 1: Ruta Corta (Peatonal directa)
+            // Ruta corta
             const urlCorta = `https://router.project-osrm.org/route/v1/foot/${origenStr};${destinoStr}?geometries=geojson`;
             const respCorta = await fetch(urlCorta);
             const dataCorta = await respCorta.json();
 
-            // --- TRUCO MATEMÁTICO PARA FORZAR EL DESVÍO DE LA RUTA ILUMINADA ---
-            // 1. Hallamos el punto medio exacto
+            // Desvío ruta iluminada
             const midLon = (lon1 + lon2) / 2;
             const midLat = (lat1 + lat2) / 2;
             
-            // 2. Calculamos la diferencia (el vector de la ruta)
             const dx = lon2 - lon1;
             const dy = lat2 - lat1;
             
-            // 3. Invertimos X e Y para crear una línea perpendicular y la multiplicamos por 0.3 (el nivel de "curva")
             const offsetLon = -dy * 0.3;
             const offsetLat = dx * 0.3;
 
-            // 4. Aplicamos el desvío al punto medio
             const wpLon = (midLon + offsetLon).toFixed(6);
             const wpLat = (midLat + offsetLat).toFixed(6);
             const waypointStr = `${wpLon},${wpLat}`;
 
-            // Petición 2: Vehicular forzando que pase por el "waypoint" (desvío)
+            // Ruta iluminada
             const urlIlu = `https://router.project-osrm.org/route/v1/driving/${origenStr};${waypointStr};${destinoStr}?geometries=geojson`;
             const respIlu = await fetch(urlIlu);
             const dataIlu = await respIlu.json();
@@ -527,9 +501,7 @@
                 rutasActuales.corta = rutaPrincipal.geometry.coordinates.map(c => [c[1], c[0]]);
                 rutasActuales.iluminada = rutaAvenidas.geometry.coordinates.map(c => [c[1], c[0]]);
 
-                // Tiempos
                 const minCorta = Math.ceil(rutaPrincipal.duration / 60);
-                // OSRM 'driving' da la distancia en metros. La dividimos entre 80 (aprox metros caminados por minuto)
                 const minIluminada = Math.ceil(rutaAvenidas.distance / 80); 
                 
                 const descCorta = $('descRutaCorta');
@@ -544,10 +516,9 @@
                 marcadorDestino.setLatLng([destinoLat, destinoLng]).bindPopup(`<b>${esc(nombreDestino)}</b>`).openPopup();
                 
                 destinoSeleccionado = true;
-                corta.click(); // Seleccionamos la corta por defecto
+                corta.click();
                 mostrarToast(`Rutas trazadas hacia ${nombreDestino}`);
 
-                // Refrescar puntos seguros alrededor del nuevo destino
                 cargarPuntosSeguros(destinoLat, destinoLng);
             }
         } catch (error) {
@@ -556,7 +527,7 @@
         }
     }
 
-    // 4. Dibujo de ruta en el mapa
+    // Dibujar ruta
     const elegirRuta = (btn, otro, coordenadasRuta, colorLinea, msg) => {
       if (!destinoSeleccionado) {
           mostrarToast('Por favor, busca y selecciona un destino primero.');
@@ -578,7 +549,7 @@
     corta.addEventListener('click', () => elegirRuta(corta, iluminada, rutasActuales.corta, '#4A578B', 'Mostrando ruta más rápida'));
     iluminada.addEventListener('click', () => elegirRuta(iluminada, corta, rutasActuales.iluminada, '#2E3F6D', 'Mostrando ruta alternativa segura'));
 
-    // 5. Buscador Geocodificador (Nominatim)
+    // Buscador Nominatim
     async function buscarUbicacionNominatim(query) {
         const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&countrycodes=pe&viewbox=-77.20,-11.75,-76.70,-12.30&bounded=1&limit=5`;
         try {
@@ -614,7 +585,6 @@
         } catch (error) { console.error('Error buscando ubicación:', error); }
     }
 
-    // Input vacío por defecto (regla de inicio limpio)
     if (inputDestino) inputDestino.value = '';
 
     if (inputDestino && listaSugerencias) {
@@ -629,7 +599,7 @@
             timerBusqueda = setTimeout(() => buscarUbicacionNominatim(query), 400);
         });
 
-        // Sugerencias rápidas predeterminadas si el input está vacío y se hace clic
+        // Sugerencias rápidas
         inputDestino.addEventListener('click', (e) => {
             if (e.target.value.trim().length === 0) {
                 listaSugerencias.innerHTML = `
@@ -638,10 +608,9 @@
                 `;
                 listaSugerencias.classList.remove('oculto');
                 
-                // Mapeo manual para las rápidas
                 qsa('.sugerencia-item', listaSugerencias).forEach((li, idx) => {
                     li.addEventListener('click', () => {
-                        const coordsMap = [[-12.0760, -77.0820], [-12.0716, -77.0863]]; // Plaza SM y Parque Leyendas
+                        const coordsMap = [[-12.0760, -77.0820], [-12.0716, -77.0863]];
                         const nombresMap = ['Plaza San Miguel', 'Parque de las Leyendas'];
                         inputDestino.value = nombresMap[idx];
                         listaSugerencias.classList.add('oculto');
@@ -658,7 +627,7 @@
         });
     }
 
-    // 6. Botón Iniciar Trayecto Acompañado
+    // Botón iniciar trayecto
     const btnTrayecto = $('btnIniciarTrayecto');
     on(btnTrayecto, 'click', () => {
       if (!destinoSeleccionado) {
@@ -674,7 +643,8 @@
     });
   }
 
-  /* ---------- Reporte rápido (reporte.html) ---------- */
+  // === PÁGINA: reporte.html ===
+  // Reporte rápido
   function iniciarReporte() {
     const anonimo = $('interruptorAnonimo');
     if (!anonimo) return;
@@ -697,7 +667,8 @@
     });
   }
 
-  /* ---------- Mi Red de Confianza (red-confianza.html) ---------- */
+  // === PÁGINA: red-confianza.html ===
+  // Mi red de confianza
   function iniciarRedConfianza() {
     const cont = $('contenedorContactos');
     if (!cont) return;
@@ -735,7 +706,7 @@
         : '<p class="lugar-desc">Aún no tienes contactos de confianza. Agrega el primero.</p>';
     }
 
-    // Un solo listener para los botones de todas las filas
+    // Clics en contactos
     cont.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-id]');
       if (!b) return;
@@ -768,7 +739,8 @@
     pintar();
   }
 
-  /* ---------- Agregar contacto (agregar-contacto.html) ---------- */
+  // === PÁGINA: agregar-contacto.html ===
+  // Agregar contacto
   function iniciarAgregarContacto() {
     const nombreIn = $('entradaNombreCompleto'), avatar = $('avatarInicialVistaPrevia');
     const nombreLbl = $('etiquetaNombreVistaPrevia'), relLbl = $('etiquetaRelacionVistaPrevia');
@@ -778,7 +750,7 @@
     const chipInicial = chips.find((c) => c.classList.contains('activo'));
     let relacion = (chipInicial && chipInicial.dataset.rel) || 'Familiar';
 
-    // Formulario limpio al entrar (el HTML trae datos de ejemplo)
+    // Limpiar formulario
     nombreIn.value = '';
     if (canalIn) canalIn.value = '';
     avatar.textContent = '?';
@@ -820,7 +792,8 @@
     });
   }
 
-  /* ---------- Historial de alertas y reportes (estudiante/historial.html) ---------- */
+  // === PÁGINA: estudiante/historial.html ===
+  // Historial del estudiante
   function iniciarHistorialEstudiante() {
     const tbody = $('cuerpoTablaHistorial'), buscador = $('entradaBusquedaHistorial');
     if (!tbody || !buscador) return;
@@ -869,7 +842,8 @@
     pintar();
   }
 
-  /* ---------- Canales de ayuda (canales-ayuda.html) ---------- */
+  // === PÁGINA: canales-ayuda.html ===
+  // Canales de ayuda
   function iniciarCanalesAyuda() {
     const botones = qsa('.btn-llamar');
     if (!botones.length) return;
@@ -885,7 +859,8 @@
     on('enlaceConfirmarLlamada', 'click', () => cerrarModal('modalLlamada'));
   }
 
-  /* ---------- Configuración y discreción (estudiante/configuracion.html) ---------- */
+  // === PÁGINA: estudiante/configuracion.html ===
+  // Configuración y discreción
   function iniciarConfiguracionEstudiante() {
     const interruptores = [
       ['interruptorVibracion', 'vibracion', 'Vibración sutil'],
@@ -903,13 +878,13 @@
         mostrarToast(`${nombre}: ${el.checked ? 'activado' : 'desactivado'}`);
       });
     });
-    // Si la página muestra el patrón activo, lo rellena con el guardado
     const etiqueta = $('etiquetaPatronActivo');
     const patron = Almacen.leer(CLAVES.patron);
     if (etiqueta && Array.isArray(patron) && patron.length === 3) etiqueta.textContent = `Activo: ${patron.join(' · ')}`;
   }
 
-  /* ---------- Patrón de botones físicos (patron-botones.html) ---------- */
+  // === PÁGINA: patron-botones.html ===
+  // Patrón de botones
   function iniciarPatronBotones() {
     const presets = qsa('.tarjeta-preajuste-opcion'), fila = $('filaRanurasPersonalizadas');
     if (!presets.length || !fila) return;
@@ -922,7 +897,7 @@
     const marcarPreset = (sel) => presets.forEach((p) => {
       const es = p === sel;
       p.classList.toggle('seleccionado', es);
-      const punto = qs('.preajuste-titulo > span', p);   // círculo "radio" decorativo
+      const punto = qs('.preajuste-titulo > span', p);
       if (punto) punto.style.backgroundColor = es ? 'var(--color-primario)' : 'transparent';
     });
 
@@ -952,7 +927,8 @@
     });
   }
 
-  /* ---------- Tutorial de memoria muscular (tutorial-memoria.html) ---------- */
+  // === PÁGINA: tutorial-memoria.html ===
+  // Tutorial de memoria muscular
   function iniciarTutorialMemoria() {
     const puntos = qsa('#puntosRacha .capsula'), ranuras = qsa('#ranurasIntento .capsula');
     const enCurso = $('vistaPracticaEnCurso'), completada = $('vistaPracticaCompletada');
@@ -978,7 +954,7 @@
     }
 
     qsa('.btn-tecla-simulada').forEach((b) => b.addEventListener('click', () => {
-      if (intento.length >= 3) return;                    // espera a que termine la evaluación
+      if (intento.length >= 3) return;
       intento.push(b.dataset.key);
       pintar();
       if (intento.length < 3) return;
@@ -995,7 +971,8 @@
     reiniciar();
   }
 
-  /* ---------- Privacidad y consentimiento (privacidad.html) ---------- */
+  // === PÁGINA: privacidad.html ===
+  // Privacidad y consentimiento
   function iniciarPrivacidad() {
     const ubicacion = $('interruptorAccesoUbicacion');
     if (!ubicacion) return;
@@ -1011,7 +988,8 @@
     });
   }
 
-  /* ---------- Perfil del estudiante (estudiante/perfil.html) ---------- */
+  // === PÁGINA: estudiante/perfil.html ===
+  // Perfil del estudiante
   function iniciarPerfilEstudiante() {
     on('formPerfilEstudiante', 'submit', (e) => {
       e.preventDefault();
@@ -1020,7 +998,8 @@
     on('btnEnviarSoporte', 'click', () => mostrarToast('Solicitud de contacto enviada a soporte.ellaalerta@upc.edu.pe'));
   }
 
-  /* ---------- Entrenamiento inicial (entrenamiento.html) ---------- */
+  // === PÁGINA: entrenamiento.html ===
+  // Entrenamiento inicial
   function iniciarEntrenamiento() {
     const boton = $('btn-vibracion'), numero = $('aciertos-num'), continuar = $('btn-continuar');
     const capsulas = ['cap-1', 'cap-2', 'cap-3'].map($).filter(Boolean);
@@ -1037,16 +1016,15 @@
       numero.textContent = aciertos;
       vibrar(150);
       if (aciertos === TOTAL) {
-        if (continuar) continuar.classList.remove('oculto');   // es un <a href="rutas.html">
+        if (continuar) continuar.classList.remove('oculto');
         boton.disabled = true;
       }
     });
   }
 
 
-  /* =======================================================
-     3. RED DE APOYO
-  ======================================================= */
+  // === PÁGINA: historial-avisos.html ===
+  // Red de apoyo
   const AVISOS = [
     { tipo: 'alerta', color: 'rojo', texto: 'Camila activó una alerta · Av. La Marina', hora: '22:50' },
     { tipo: 'trayecto', color: 'ambar', texto: 'Se detuvo 5 min cerca de la Puerta 2', hora: '22:44' },
@@ -1054,23 +1032,30 @@
     { tipo: 'trayecto', color: 'verde', texto: 'Llegó a casa · Trayecto finalizado', hora: 'Ayer 21:58' },
     { tipo: 'trayecto', color: 'azul', texto: 'Inició un trayecto compartido', hora: 'Ayer 21:20' }
   ];
+
+  // === PÁGINAS: ninguna por ahora (RESPUESTAS_BASE no se usa en ninguna pantalla) ===
+  // Respuestas base
   const RESPUESTAS_BASE = [
     { nombre: 'Mamá', estado: 'Recibió', color: 'azul' },
     { nombre: 'Diego (amigo)', estado: 'En camino', color: 'verde' },
     { nombre: 'Lucía (compañera)', estado: 'No puede', color: 'ambar' }
   ];
+
+  // === PÁGINAS: centro-monitoreo.html, historial-avisos.html, mi-cuenta.html, sala-crisis.html ===
+  // Perfil de apoyo base
   const PERFIL_APOYO_BASE = { nombre: 'Rosa Quispe', correo: 'rosa.quispe@correo.com', tel: '+51 987 111 222', rel: 'Mamá' };
 
   const perfilApoyo = () => ({ ...PERFIL_APOYO_BASE, ...(Almacen.leer(CLAVES.apoyoPerfil) || {}) });
 
-  /* El menú lateral es HTML fijo: aquí solo se sincroniza el nombre guardado en "Mi Cuenta" */
+  // Sincronizar menú
   function sincronizarMenuApoyo() {
     const p = perfilApoyo();
     qsa('.barra-lateral .usuario-nombre').forEach((n) => { n.textContent = p.nombre; });
     qsa('.barra-lateral .usuario-avatar').forEach((a) => { a.textContent = iniciales(p.nombre); });
   }
 
-  /* Mapa de referencia (SVG) de Centro de Monitoreo y Sala de Crisis */
+  // === PÁGINAS: ninguna por ahora (ningún HTML tiene svg.mapa-svg) ===
+  // Mapa SVG de referencia
   function pintarMapaSvg() {
     const mapas = qsa('svg.mapa-svg');
     if (!mapas.length) return;
@@ -1087,7 +1072,8 @@
     mapas.forEach((m) => { m.innerHTML = dibujo; });
   }
 
-  /* Fila de aviso: usa las clases de especifico.css (.lugar-seguro-fila.aviso-fila) */
+  // === PÁGINA: historial-avisos.html ===
+  // Fila de aviso
   const ICONOS_AVISO = {
     alerta: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
     ubicacion: '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
@@ -1109,6 +1095,7 @@
         </div>
       </div>`;
   }
+  // Pintar avisos
   function pintarAvisos(filtro) {
     const lista = $('lista-avisos'), resumen = $('avisos-resumen');
     if (lista) {
@@ -1118,7 +1105,8 @@
     if (resumen) resumen.innerHTML = AVISOS.slice(0, 3).map(filaAviso).join('');
   }
 
-  /* ---------- C2. Centro de Monitoreo ---------- */
+  // === PÁGINA: centro-monitoreo.html ===
+  // Centro de monitoreo
   function iniciarCentroMonitoreo() {
     const contenedorMapa = $('mapa-centro-monitoreo');
     const contenedorLista = $('lista-casos-monitoreo');
@@ -1130,13 +1118,12 @@
     if (!contenedorMapa || !contenedorLista) return;
 
     let mapaMonitoreo = null;
-    const marcadoresMapa = {}; // Para vincular el ID del caso con su marcador en Leaflet
-    const tarjetasDOM = {}; // Para vincular el ID del caso con su div HTML
+    const marcadoresMapa = {};
+    const tarjetasDOM = {};
 
-    // Centro geográfico para vista de Lima Metropolitana
     const vistaLimaGeneral = { coords: [-12.0800, -77.0300], zoom: 12 };
 
-    // 1. Base de datos de Casos Activos Simulada
+    // Casos activos
     const casosActivos = [
         {
             id: "caso-1",
@@ -1184,12 +1171,12 @@
         }
     ];
 
-    // 2. Inicializar Mapa (Vista General)
+    // Mapa vista general
     mapaMonitoreo = crearMapa('mapa-centro-monitoreo', vistaLimaGeneral.coords, vistaLimaGeneral.zoom);
     
-    // Icono animado para casos SOS
+    // Icono SOS
     const svgSOS = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`;
-    // Icono para trayecto normal
+    // Icono trayecto
     const svgTrayecto = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>`;
 
     const crearIconoMonitoreo = (estado) => {
@@ -1202,9 +1189,8 @@
         });
     };
 
-    // 3. Renderizar Casos (Lista y Mapa)
+    // Renderizar casos
     function renderizarCasos(filtro = 'todas') {
-        // Limpiar
         contenedorLista.innerHTML = '';
         Object.values(marcadoresMapa).forEach(m => mapaMonitoreo.removeLayer(m));
         
@@ -1215,7 +1201,7 @@
             
             casosMostrados++;
 
-            // --- 3.1. Crear Tarjeta HTML ---
+            // Tarjeta del caso
             const tarjeta = document.createElement('div');
             tarjeta.className = 'tarjeta-caso-monitoreo';
             tarjeta.id = `tarjeta-${caso.id}`;
@@ -1233,7 +1219,7 @@
             contenedorLista.appendChild(tarjeta);
             tarjetasDOM[caso.id] = tarjeta;
 
-            // --- 3.2. Crear Marcador Leaflet ---
+            // Marcador del caso
             const marcador = L.marker(caso.coords, { icon: crearIconoMonitoreo(caso.estado) })
                 .bindPopup(`
                     <b>${esc(caso.nombre)}</b><br>
@@ -1244,29 +1230,22 @@
             marcador.addTo(mapaMonitoreo);
             marcadoresMapa[caso.id] = marcador;
 
-            // --- 3.3. Sincronización Bidireccional ---
+            // Sincronizar lista y mapa
             
-            // Función para activar el caso visualmente
             const enfocarCaso = () => {
-                // Deseleccionar todas las tarjetas
                 Object.values(tarjetasDOM).forEach(t => t.classList.remove('seleccionado'));
                 tarjeta.classList.add('seleccionado');
                 
-                // Centrar mapa y abrir popup
                 mapaMonitoreo.flyTo(caso.coords, 16, { duration: 1.5 });
                 marcador.openPopup();
                 
-                // Actualizar panel de resumen inferior
                 panelResumen.innerHTML = `<strong>Rastreo activo:</strong> ${esc(caso.nombre)} · ${esc(caso.ubicacion)} (${esc(caso.etiqueta)})`;
             };
 
-            // Al hacer clic en la lista
             tarjeta.addEventListener('click', enfocarCaso);
             
-            // Al hacer clic en el pin del mapa
             marcador.on('click', () => {
                 enfocarCaso();
-                // Hacer scroll automático en la lista para que la tarjeta sea visible
                 tarjeta.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             });
         });
@@ -1277,39 +1256,34 @@
         }
     }
 
-    // Primera carga
     renderizarCasos();
     setTimeout(() => mapaMonitoreo.invalidateSize(), 400);
 
-    // 4. Conexión de Filtros y Botón de Centrado
+    // Filtros y centrado
     if (filtroSelect) {
         filtroSelect.addEventListener('change', (e) => {
             renderizarCasos(e.target.value);
-            // Al filtrar, volvemos a la vista general de Lima para ver los resultados dispersos
             btnCentrar.click();
         });
     }
 
     if (btnCentrar) {
         btnCentrar.addEventListener('click', () => {
-            // Quitar selección de lista
             Object.values(tarjetasDOM).forEach(t => t.classList.remove('seleccionado'));
-            // Cerrar popups
             mapaMonitoreo.closePopup();
-            // Alejar cámara
             mapaMonitoreo.flyTo(vistaLimaGeneral.coords, vistaLimaGeneral.zoom, { duration: 1.5 });
-            // Resetear resumen
             panelResumen.innerHTML = `<strong>Vista General:</strong> Mostrando <span id="contadorCasosVisibles">${Object.values(marcadoresMapa).length}</span> casos activos. Selecciona un caso de la lista.`;
         });
     }
 
-    // Comportamiento Responsive de Leaflet
+    // Mapa responsive
     window.addEventListener('resize', () => {
         if (mapaMonitoreo) setTimeout(() => mapaMonitoreo.invalidateSize(), 200);
     });
   }
 
-  /* ---------- Historial de Avisos ---------- */
+  // === PÁGINA: historial-avisos.html ===
+  // Historial de avisos
   function iniciarHistorialAvisos() {
     pintarAvisos('todos');
     const botones = qsa('#filtros-avisos [data-f]');
@@ -1319,7 +1293,8 @@
     }));
   }
 
-  /* ---------- C5. Sala de Crisis ---------- */
+  // === PÁGINA: sala-crisis.html ===
+  // Sala de crisis
   function iniciarSalaCrisis() {
     const listaResp = $('lista-resp');
     const botones = qsa('.acciones-respuesta .btn-primario, .acciones-respuesta .btn-secundario');
@@ -1328,7 +1303,7 @@
     let mapaCrisis = null;
     let trazoRespuesta = null;
 
-    // 1. Datos simulados de la emergencia
+    // Datos de emergencia
     const emergencia = {
         victima: "Camila R.",
         lat: -12.0768,
@@ -1343,7 +1318,7 @@
         { id: "Caseta Seguridad UPC", lat: -12.0760, lng: -77.0920, estado: "Fija" }
     ];
 
-    // 2. Inicializar Mapa Leaflet
+    // Mapa Leaflet - Crisis
     if ($('mapa-sala-crisis')) {
         mapaCrisis = crearMapa('mapa-sala-crisis', [emergencia.lat, emergencia.lng], 16);
 
@@ -1351,7 +1326,7 @@
             className: `marcador-crisis ${clase}`, html: svg, iconSize: [36, 36], iconAnchor: [18, 18] 
         });
 
-        // Icono de la víctima (Pulsante)
+        // Icono de víctima
         const svgVictima = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`;
         L.marker([emergencia.lat, emergencia.lng], { 
             icon: crearIcono('marcador-alerta-viva pulso-activo', svgVictima) 
@@ -1362,7 +1337,7 @@
             Batería: ${emergencia.bateria}
         `).openPopup();
 
-        // Iconos de unidades cercanas
+        // Iconos de unidades
         const svgUnidad = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>`;
         unidadesApoyo.forEach(u => {
             L.marker([u.lat, u.lng], { 
@@ -1373,9 +1348,8 @@
         setTimeout(() => refrescarMapa(mapaCrisis), 400);
     }
 
-    // 3. Lógica de Respuesta de Contactos (Simplificada para asegurar renderizado)
+    // Respuestas de contactos
     if (listaResp) {
-      // Estado de confirmación local para esta sesión
       let yoConfirmado = false;
       
       const renderizarLista = () => {
@@ -1402,10 +1376,9 @@
           });
       };
 
-      // Primer renderizado
       renderizarLista();
 
-      // Eventos de botones de respuesta
+      // Botones de respuesta
       botones.forEach(b => {
         b.addEventListener('click', () => {
           if (b.disabled) return;
@@ -1414,15 +1387,15 @@
           if (resp === 'camino') {
              mostrarToast('Confirmaste que vas en camino');
              yoConfirmado = true;
-             renderizarLista(); // Vuelve a dibujar la lista con el estado actualizado
+             renderizarLista();
              
              botones.forEach(bx => bx.disabled = true);
              b.textContent = 'Confirmado';
              b.classList.add('seleccionada');
 
-             // Dibuja una línea de tu ubicación a la víctima en el mapa
+             // Línea hacia víctima
              if (mapaCrisis) {
-                 const miUbicacion = [-12.0780, -77.0890]; // Simulación de tu ubicación
+                 const miUbicacion = [-12.0780, -77.0890];
                  if(trazoRespuesta) mapaCrisis.removeLayer(trazoRespuesta);
                  trazoRespuesta = L.polyline([miUbicacion, [emergencia.lat, emergencia.lng]], {
                      color: '#2E3F6D', weight: 4, dashArray: '8, 8'
@@ -1438,7 +1411,7 @@
       });
     }
 
-    // 4. Lógica de Llamadas a Autoridades
+    // Llamadas a autoridades
     if (llamadores.length > 0) {
         llamadores.forEach(b => {
           b.addEventListener('click', () => {
@@ -1455,7 +1428,8 @@
 
 
   
-  /* ---------- Mi Cuenta ---------- */
+  // === PÁGINA: mi-cuenta.html ===
+  // Mi cuenta
   function iniciarMiCuenta() {
     const campos = { nombre: 'pf-nombre', correo: 'pf-correo', tel: 'pf-tel', rel: 'pf-rel' };
     if (!$(campos.nombre) || !$('guardar-perfil')) return;
@@ -1488,22 +1462,21 @@
   }
 
 
-  /* =======================================================
-    4. SEGURIDAD
-  ======================================================= */
+  // Segmento seguridad
 
-  /* ---------- Bandeja de alertas (bandeja-alerta.html) ---------- */
+  // === PÁGINA: bandeja-alerta.html ===
+  // Bandeja de alertas
   function iniciarBandejaAlertas() {
     const ui = {
       etiqueta: $('detalle-etiqueta'), titulo: $('detalle-titulo'), direccion: $('detalle-direccion'),
       tiempo: $('detalle-tiempo'), coordenadas: $('detalle-coordenadas'), atender: $('btn-marcar-atendida')
     };
     if (!ui.etiqueta || !ui.titulo) return;
-    const alertas = {};                       // id → datos de la alerta
+    const alertas = {};
     const atendidas = new Set((Almacen.leer(CLAVES.segAtendidas, true) || []).map(String));
     let activa = null, mapa = null, marcador = null;
 
-    // Elementos de búsqueda y filtros
+    // Buscador y filtros
     const inputBuscador = $('buscadorAlertas');
     const botonesFiltro = qsa('#filtrosAlertas button');
     const contador = $('contadorAlertas');
@@ -1511,8 +1484,7 @@
     let filtroActual = 'todas';
     let mensajeVacio = null;
 
-    /* Los botones "Ver" traen los datos en su onclick="cargarDetalleAlerta('…', …)".
-       Se leen una vez y se reemplazan por un listener. */
+    // Leer datos de botones
     const ARGUMENTOS = /'((?:\\.|[^'\\])*)'/g;
     qsa('[id^="btn-tarjeta-"]').forEach((btn) => {
       const args = Array.from((btn.getAttribute('onclick') || '').matchAll(ARGUMENTOS)).map((m) => m[1].replace(/\\'/g, "'"));
@@ -1523,7 +1495,7 @@
       btn.addEventListener('click', () => mostrarDetalle(alertas[id]));
     });
 
-    function estiloEtiqueta(atendida) {   // reutiliza las insignias del CSS en vez de colores en línea
+    function estiloEtiqueta(atendida) {
       ui.etiqueta.className = atendida ? 'ruta-insignia-segura' : 'ruta-insignia-peligro';
       ui.etiqueta.style.backgroundColor = '';
       ui.etiqueta.style.color = '';
@@ -1565,7 +1537,7 @@
       tarjeta.style.borderLeftColor = 'var(--color-alerta-verde)';
     }
 
-    // --- NUEVO: Lógica combinada de Filtrado y Búsqueda ---
+    // Filtrar y buscar
     const normalizar = (str) => str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
     function aplicarFiltrosYBusqueda() {
@@ -1578,19 +1550,18 @@
 
             const esAtendida = atendidas.has(String(a.id)) || /ATENDIDA/i.test(a.etiqueta);
             
-            // 1. Evaluar filtro por estado
+            // Filtro por estado
             let pasaEstado = true;
             if (filtroActual === 'pendientes' && esAtendida) pasaEstado = false;
             if (filtroActual === 'atendidas' && !esAtendida) pasaEstado = false;
 
-            // 2. Evaluar búsqueda por texto
+            // Búsqueda por texto
             let pasaBusqueda = true;
             if (query) {
                 const textoPlano = normalizar(a.titulo + ' ' + a.direccion);
                 pasaBusqueda = textoPlano.includes(query);
             }
 
-            // Mostrar u ocultar la tarjeta
             if (pasaEstado && pasaBusqueda) {
                 tarjeta.style.display = '';
                 visibles++;
@@ -1599,10 +1570,10 @@
             }
         });
 
-        // 3. Actualizar contador superior
+        // Actualizar contador
         if (contador) contador.textContent = `${visibles} alerta${visibles !== 1 ? 's' : ''}`;
 
-        // 4. Mostrar estado vacío si no hay resultados
+        // Estado vacío
         if (visibles === 0) {
             if (!mensajeVacio && contenedorLista) {
                 mensajeVacio = document.createElement('p');
@@ -1619,7 +1590,7 @@
         }
     }
 
-    // Eventos de Búsqueda y Filtros
+    // Eventos de filtros
     if (inputBuscador) {
         inputBuscador.addEventListener('input', aplicarFiltrosYBusqueda);
     }
@@ -1627,7 +1598,7 @@
     if (botonesFiltro.length > 0) {
         botonesFiltro.forEach(btn => {
             btn.addEventListener('click', () => {
-                marcarFiltroActivo(botonesFiltro, btn); // Función global de tu JS
+                marcarFiltroActivo(botonesFiltro, btn);
                 filtroActual = btn.dataset.filtro;
                 aplicarFiltrosYBusqueda();
             });
@@ -1644,7 +1615,6 @@
       pintarTarjetaAtendida(activa.id);
       mostrarToast('Alerta marcada como atendida');
       
-      // Si el filtro "Pendientes" está activo, actualizar la vista oculta la tarjeta
       aplicarFiltrosYBusqueda();
     }
 
@@ -1653,17 +1623,17 @@
       ui.atender.addEventListener('click', marcarComoAtendida);
     }
     
-    atendidas.forEach(pintarTarjetaAtendida);   // conserva el estado al volver a la página
-    aplicarFiltrosYBusqueda();                  // Actualizar contador inicial
+    atendidas.forEach(pintarTarjetaAtendida);
+    aplicarFiltrosYBusqueda();
   }
 
-  /* ---------- Mapa perimetral (mapa-perimetral.html) ---------- */
-  /* ---------- D2. Mapa perimetral (Seguridad) ---------- */
+  // === PÁGINA: mapa-perimetral.html ===
+  // Mapa perimetral
   function iniciarMapaPerimetral() {
     const contenedorMapa = $('mapa-zonas');
     if (!contenedorMapa) return;
 
-    // 1. Base de datos simulada de Zonas ampliada (valores estandarizados)
+    // Zonas de riesgo
     const baseDatosZonas = [
         {
             nombre: "Av. La Marina - Cuadra 25", coordenadas: [-12.0765, -77.0910], radio: 120,
@@ -1708,11 +1678,11 @@
         segura: { color: '#10B981', fillColor: '#10B981', fillOpacity: 0.35, weight: 2 }
     };
 
-    // 2. Inicializar el mapa de Leaflet
+    // Mapa Leaflet - Zonas
     const mapaZonas = crearMapa('mapa-zonas', [-12.0749, -77.0912], 15);
     const capaCirculos = L.layerGroup().addTo(mapaZonas);
 
-    // 3. Función para renderizar zonas
+    // Renderizar zonas
     function renderizarZonas(zonas) {
         capaCirculos.clearLayers();
         
@@ -1725,7 +1695,6 @@
             const circulo = L.circle(zona.coordenadas, { radius: zona.radio, ...estilosRiesgo[zona.nivelRiesgo] });
             const riesgoBadge = zona.nivelRiesgo === 'alta' ? 'Alta (Rojo)' : (zona.nivelRiesgo === 'media' ? 'Media (Ámbar)' : 'Segura (Verde)');
             
-            // Capitalizar la primera letra del incidente para la vista
             const incidenteFormateado = zona.tipoIncidente.charAt(0).toUpperCase() + zona.tipoIncidente.slice(1);
             
             const popupHTML = `
@@ -1740,10 +1709,9 @@
         });
     }
 
-    // Renderizado inicial (mostrar todas)
     renderizarZonas(baseDatosZonas);
 
-    // 4. Lógica estricta y jerárquica del Botón "Aplicar filtros"
+    // Aplicar filtros
     const btnAplicar = $('btnAplicarFiltros');
     const selectFecha = $('fecha');
     const selectHora = $('hora');
@@ -1757,7 +1725,7 @@
             const valIncidente = selectIncidente.value;
 
             const zonasFiltradas = baseDatosZonas.filter(zona => {
-                // 4.1. Lógica Acumulativa de Fechas
+                // Filtro de fechas
                 let pasaFecha = false;
                 if (valFecha === 'todo' || zona.fecha === 'todo') {
                     pasaFecha = true;
@@ -1769,11 +1737,10 @@
                     pasaFecha = (zona.fecha === 'ultimo-dia');
                 }
 
-                // 4.2. Lógica directa de Hora e Incidente
+                // Filtro de hora e incidente
                 let pasaHora = (valHora === 'todo') || (zona.franjaHoraria === 'todo') || (zona.franjaHoraria === valHora);
                 let pasaIncidente = (valIncidente === 'todo') || (zona.tipoIncidente === 'ninguno') || (zona.tipoIncidente === valIncidente);
 
-                // Si seleccionas un incidente específico (ej. robo), debes ocultar las zonas seguras (que no tienen incidentes)
                 if (valIncidente !== 'todo' && zona.tipoIncidente === 'ninguno') {
                     pasaIncidente = false;
                 }
@@ -1792,7 +1759,7 @@
         });
     }
 
-    // 5. Comportamiento Toggle
+    // Panel de filtros
     const btnToggleFiltros = $('btnToggleFiltros');
     const panelFiltros = $('panelFiltrosZonas');
 
@@ -1811,8 +1778,8 @@
     }
   }
 
-  /* ---------- Analítica y exportación --------------*/
-  /* ---------- D3. Analítica (analitica.html) ---------- */
+  // === PÁGINA: analitica.html ===
+  // Analítica y exportación
   function iniciarAnalitica() {
     const btnExportar = $('btnExportarPDF');
     if (!btnExportar) return;
@@ -1821,24 +1788,24 @@
         const spanTexto = btnExportar.querySelector('span');
         const textoOriginal = spanTexto ? spanTexto.textContent : 'Exportar PDF';
 
-        // 1. Feedback visual: estado de carga
+        // Estado de carga
         btnExportar.disabled = true;
         btnExportar.style.opacity = '0.7';
         if (spanTexto) spanTexto.textContent = 'Generando PDF...';
 
         try {
-            // Inicializar jsPDF (destructuración de la librería UMD)
+            // Inicializar jsPDF
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF();
 
-            // Configuración de márgenes y paleta EllaAlerta
+            // Márgenes y paleta
             const margenIzq = 14;
             let yPos = 20;
-            const colorPrimario = [46, 63, 109]; // #2E3F6D (Cobalto)
-            const colorVerde = [22, 163, 74];    // #16A34A (Éxito)
-            const colorTexto = [71, 85, 105];    // Texto suave
+            const colorPrimario = [46, 63, 109];
+            const colorVerde = [22, 163, 74];
+            const colorTexto = [71, 85, 105];
 
-            // 2. Encabezado institucional y Sello
+            // Encabezado institucional
             doc.setFontSize(18);
             doc.setTextColor(colorPrimario[0], colorPrimario[1], colorPrimario[2]);
             doc.setFont('helvetica', 'bold');
@@ -1858,15 +1825,12 @@
 
             yPos += 15;
 
-            // 3. Extracción de KPIs desde las tarjetas HTML
-            // 3. Extracción de KPIs desde las tarjetas HTML
+            // Extraer KPIs
             const tarjetas = qsa('.tarjeta-metrica');
             
-            // Declaramos las variables FUERA del if para que existan al guardar el historial
             let valTotal = '--', valZona = '--', valHora = '--';
             
             if (tarjetas.length >= 3) {
-                // Asignamos los valores reales si existen las tarjetas
                 valTotal = qs('.metrica-valor', tarjetas[0]).textContent.trim();
                 valZona = qs('.metrica-valor', tarjetas[1]).textContent.trim();
                 valHora = qs('.metrica-valor', tarjetas[2]).textContent.trim();
@@ -1887,7 +1851,7 @@
                 yPos += 12;
             }
 
-            // 4. Tabla dinámica usando jsPDF-AutoTable
+            // Tabla del PDF
             doc.setFontSize(12);
             doc.setTextColor(colorPrimario[0], colorPrimario[1], colorPrimario[2]);
             doc.setFont('helvetica', 'bold');
@@ -1903,7 +1867,6 @@
                 headStyles: { fillColor: colorPrimario, textColor: [255, 255, 255] },
                 styles: { font: 'helvetica', fontSize: 9, cellPadding: 4 },
                 didParseCell: function(data) {
-                    // Limpia espacios en blanco residuales dejados por las etiquetas <span> en el HTML
                     if (typeof data.cell.text === 'string') {
                         data.cell.text = data.cell.text.trim().replace(/\s+/g, ' ');
                     } else if (Array.isArray(data.cell.text)) {
@@ -1912,16 +1875,15 @@
                 }
             });
 
-            // 5. Compilación y Descarga
+            // Guardar y descargar
             doc.save('Reporte_EllaAlerta_Analitica.pdf');
             mostrarToast('Reporte exportado exitosamente en formato PDF');
             
-            // --- NUEVO: Guardar en Historial (localStorage) ---
+            // Guardar en historial
             const fechaHora = new Date();
             const mesActual = fechaHora.toLocaleString('es-PE', { month: 'long' });
             const mesCapitalizado = mesActual.charAt(0).toUpperCase() + mesActual.slice(1);
             
-            // Extraer la data pura de la tabla para guardarla
             const filasData = [];
             const filasHTML = qsa('.tabla-contenedor tbody tr');
             filasHTML.forEach(tr => {
@@ -1937,7 +1899,6 @@
                 mes: mesCapitalizado,
                 filtro: 'Resumen Mensual (Todos)',
                 peso: 'Aprox. 1.2 MB',
-                // Guardamos el snapshot usando las variables que ahora tienen alcance correcto
                 snapshot: {
                     total: valTotal, zona: valZona, hora: valHora,
                     tabla: filasData
@@ -1945,16 +1906,14 @@
             };
 
             const historialLocal = Almacen.leer('ellaAlertaHistorialPDF') || [];
-            historialLocal.unshift(nuevoRegistro); // Agrega al principio
+            historialLocal.unshift(nuevoRegistro);
             Almacen.guardar('ellaAlertaHistorialPDF', historialLocal);
-            // ---------------------------------------------------
-            // ---------------------------------------------------
 
         } catch (error) {
             console.error('Error generando PDF:', error);
             mostrarToast('Hubo un error al generar el archivo PDF.');
         } finally {
-            // 6. Restaurar el botón a su estado original
+            // Restaurar botón
             btnExportar.disabled = false;
             btnExportar.style.opacity = '1';
             if (spanTexto) spanTexto.textContent = textoOriginal;
@@ -1962,7 +1921,8 @@
     });
   }
 
-  /* ---------- D4. Historial de Reportes Exportados (historial.html) ---------- */
+  // === PÁGINA: seguridad/historial.html ===
+  // Historial de reportes
   function iniciarHistorialReportes() {
     const contenedor = qs('.lista-reportes-pdf');
     const inputBuscar = qs('.caja-busqueda input');
@@ -1972,15 +1932,15 @@
     if (!contenedor) return;
 
     let registrosHistorial = [];
-    let pdfActualURL = null; // Para limpiar la memoria (Revoke URL)
+    let pdfActualURL = null;
     let registroSeleccionado = null;
 
-    // 1. Botón superior: Redirigir a Analítica
+    // Botón generar PDF
     if (btnGenerar) {
         btnGenerar.addEventListener('click', () => location.href = 'analitica.html');
     }
 
-    // 2. Cargar registros (Ejemplos fijos + Dinámicos guardados)
+    // Cargar registros
     function cargarRegistros() {
         const registrosEjemplo = [
             { id: 'ej1', nombre: 'Reporte_incidencia.pdf', fechaCorta: '15 Nov 2026', mes: 'Noviembre', filtro: 'Últimos 7 días (Zona Roja)', peso: '1.2 MB', snapshot: null },
@@ -1988,12 +1948,11 @@
         ];
         const dinamicos = Almacen.leer('ellaAlertaHistorialPDF') || [];
         
-        // Combina: Dinámicos (más recientes) + Ejemplos (al final)
         registrosHistorial = [...dinamicos, ...registrosEjemplo];
         renderizarLista();
     }
 
-    // 3. Renderizar Lista y Filtros
+    // Lista y filtros
     function renderizarLista() {
         const query = (inputBuscar ? inputBuscar.value.toLowerCase().trim() : '');
         const mesFiltro = (selectMes ? selectMes.value : 'Todos los meses');
@@ -2032,7 +1991,6 @@
             contenedor.innerHTML = '<p class="lugar-desc mt-3 text-center">No se encontraron reportes con estos criterios.</p>';
         }
 
-        // Asignar eventos a los nuevos botones
         qsa('.btn-ver-pdf', contenedor).forEach(btn => btn.addEventListener('click', (e) => manejarAccionPDF(e.currentTarget.dataset.id, 'ver')));
         qsa('.btn-descargar-pdf', contenedor).forEach(btn => btn.addEventListener('click', (e) => manejarAccionPDF(e.currentTarget.dataset.id, 'descargar')));
     }
@@ -2040,7 +1998,7 @@
     if (inputBuscar) inputBuscar.addEventListener('input', renderizarLista);
     if (selectMes) selectMes.addEventListener('change', renderizarLista);
 
-    // 4. Motor de Reconstrucción del PDF
+    // Reconstruir PDF
     function reconstruirPDF(registro) {
         if (!window.jspdf) {
             mostrarToast('La librería de PDF aún no ha cargado.');
@@ -2066,14 +2024,12 @@
 
         yPos += 15;
 
-        // Si es un reporte simulado de ejemplo (no tiene snapshot)
         if (!registro.snapshot) {
             doc.setFont('helvetica', 'italic');
             doc.text('(Este es un reporte archivado de ejemplo. No contiene datos dinámicos.)', margenIzq, yPos);
             return doc;
         }
 
-        // Inyectar datos del snapshot guardado
         doc.setFontSize(12);
         doc.setTextColor(colorPrimario[0], colorPrimario[1], colorPrimario[2]);
         doc.setFont('helvetica', 'bold');
@@ -2108,7 +2064,7 @@
         return doc;
     }
 
-    // 5. Manejar clicks (Ver / Descargar)
+    // Acciones ver y descargar
     function manejarAccionPDF(id, accion) {
         registroSeleccionado = registrosHistorial.find(r => r.id === id);
         if (!registroSeleccionado) return;
@@ -2128,20 +2084,19 @@
                 
                 if (tituloModal) tituloModal.textContent = `Vista Previa: ${registroSeleccionado.nombre}`;
                 
-                // Generar Blob URL
                 const blob = doc.output('blob');
-                if (pdfActualURL) URL.revokeObjectURL(pdfActualURL); // Limpia memoria anterior
+                if (pdfActualURL) URL.revokeObjectURL(pdfActualURL);
                 pdfActualURL = URL.createObjectURL(blob);
                 
-                if (iframe) iframe.src = pdfActualURL + '#toolbar=0'; // Toolbar=0 oculta herramientas nativas de Adobe en Chrome
+                if (iframe) iframe.src = pdfActualURL + '#toolbar=0';
                 
-                abrirModal('modalVistaPDF'); // Función global de tu JS
+                abrirModal('modalVistaPDF');
             }
         }, 100);
     }
 
-    // 6. Botones del Modal de Vista Previa
-    enlazarModal('btnCancelarPDF', 'btnCerrarModalPDF', 'modalVistaPDF'); // Función global
+    // Modal vista previa PDF
+    enlazarModal('btnCancelarPDF', 'btnCerrarModalPDF', 'modalVistaPDF');
     
     const btnDescargaModal = $('btnDescargarDesdeModal');
     if (btnDescargaModal) {
@@ -2155,7 +2110,6 @@
         });
     }
 
-    // Limpieza de memoria al cerrar
     const limpiarMemoria = () => {
         const iframe = $('iframeVisorPDF');
         if (iframe) iframe.src = '';
@@ -2164,24 +2118,20 @@
     on('btnCerrarModalPDF', 'click', limpiarMemoria);
     on('btnCancelarPDF', 'click', limpiarMemoria);
 
-    // Inicializar
+    // Iniciar historial
     cargarRegistros();
   }
 
 
-  /* =======================================================
-     5. PÚBLICO (login.html)
-     Contrato para login.html: <select id="perfil"> con los valores
-     "estudiante" | "red_apoyo" | "seguridad", y el botón de entrada
-     como <button id="btnIngresar"> o un <form id="formLogin">.
-     También sirve onclick="ingresar()" (se expone solo en esta carpeta).
-  ======================================================= */
+  // === PÁGINA: login.html (bloque heredado: login.html hoy carga auth.js, no app.js) ===
+  // Público - Login
   const DESTINOS_LOGIN = {
     estudiante: 'estudiante/alerta.html',
     red_apoyo: 'red-confianza/centro-monitoreo.html',
     'red-apoyo': 'red-confianza/centro-monitoreo.html',
     seguridad: 'seguridad/bandeja-alerta.html'
   };
+  // Ingresar por perfil
   function ingresar(perfil) {
     const sel = $('perfil');
     const clave = perfil || (sel && sel.value);
@@ -2189,6 +2139,7 @@
     if (!destino) return mostrarToast('Selecciona un perfil para ingresar.');
     location.href = CTX.raiz + destino;
   }
+  // Enlazar login
   function iniciarLogin() {
     window.ingresar = ingresar;
     const formulario = $('formLogin');
@@ -2197,10 +2148,8 @@
   }
 
 
-  /* =======================================================
-    6. ARRANQUE
-    Cada página activa solo lo suyo: segmento (carpeta) → página (archivo).
-  ======================================================= */
+  // === PÁGINAS: todas las que cargan app.js (estudiante/, red-confianza/ y seguridad/) ===
+  // Arranque de página
   const PAGINAS = {
     'estudiante': {
       'alerta': iniciarAlerta,
@@ -2235,23 +2184,24 @@
     }
   };
 
+  // Ejecutar con manejo de errores
   function ejecutar(nombre, fn) {
     try { fn(); } catch (err) { console.error(`[EllaAlerta] Error en ${nombre}:`, err); }
   }
 
+  // Iniciar aplicación
   function iniciar() {
-    // Global (todas las pantallas; cada función comprueba que sus elementos existan)
+    // Inicio global
     ejecutar('capas', iniciarCapas);
     ejecutar('menú', iniciarMenu);
     ejecutar('cerrar sesión', iniciarCerrarSesion);
     if (CTX.segmento === 'estudiante') actualizarInsigniaContactos();
     if (CTX.segmento === 'red-apoyo') sincronizarMenuApoyo();
 
-    // Específico de la página actual
+    // Inicio por página
     const iniciarPagina = (PAGINAS[CTX.segmento] || {})[CTX.pagina];
     if (typeof iniciarPagina === 'function') ejecutar(`${CTX.segmento}/${CTX.pagina}`, iniciarPagina);
 
-    // Agrega esta línea para la Sala de Crisis:
     if ($('lista-resp') || $('mapa-sala-crisis')) iniciarSalaCrisis();
   }
 

@@ -1,17 +1,6 @@
-/* =========================================================
-   VARIABLES · EllaAlerta
-   Fuente de verdad: Guía de estilos (Word, cap. IV · 4.1)
-   Aquí solo van valores (colores, tipografía, medidas).
-   Ningún selector de componentes en este archivo.
-========================================================= */
+/* Variables - EllaAlerta */
 
-/* =========================================================
-   FUENTES · Iosevka Charon (licencia OFL en assets/fonts/OFL.txt)
-   Solo 400 y 700, como define la guía de estilos (4.1.2).
-   Las rutas url() son relativas a ESTE archivo (css/).
-   Es el único lugar donde se declara la fuente: global.css y
-   especifico.css solo la consumen con var(--fuente-principal).
-========================================================= */
+/* Fuentes Iosevka Charon */
 @font-face {
   font-family: "Iosevka Charon";
   src: url("../assets/fonts/IosevkaCharon-Regular.ttf") format("truetype");
@@ -28,59 +17,59 @@
 }
 
 :root {
-  /* ---------- Tipografía (4.1.2) ---------- */
+  /* Tipografía base */
   --fuente-principal: "Iosevka Charon", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
-  /* Jerarquía oficial del Word (en rem; 1rem = 16px) */
-  --texto-titulo: 2.25rem;      /* 36 px · pantallas principales */
-  --texto-subtitulo: 1.75rem;   /* 28 px · secciones, métricas */
-  --texto-cuerpo: 1.125rem;     /* 18 px · texto general */
-  --texto-pequeno: 0.8125rem;   /* 13 px · notas, metadatos, etiquetas */
+  /* Jerarquía tipográfica */
+  --texto-titulo: 2.25rem;
+  --texto-subtitulo: 1.75rem;
+  --texto-cuerpo: 1.125rem;
+  --texto-pequeno: 0.8125rem;
 
-  /* Tamaños intermedios derivados (no están en el Word; solo para UI compacta) */
-  --texto-seccion: 1.375rem;    /* 22 px · títulos de tarjeta */
-  --texto-ui: 1rem;             /* 16 px · botones, menú, campos (evita zoom en iOS) */
+  /* Tamaños intermedios */
+  --texto-seccion: 1.375rem;
+  --texto-ui: 1rem;
 
   --peso-normal: 400;
   --peso-negrita: 700;
   --altura-linea: 1.5;
 
-  /* ----------regla 60 / 30 / 10 ---------- */
-  /* 60 % · Dominante */
+  /* Paleta de colores */
+  /* Color dominante */
   --color-primario: #2E3F6D;
 
-  /* 30 % · Base */
-  --color-blanco: #FFFFFF;          /* blanco "fijo" (texto sobre fondos oscuros) */
-  --color-fondo-claro: #E5EDFA;     /* fondo de pantallas */
-  --color-superficie: #FFFFFF;      /* fondo de tarjetas, campos y modales */
+  /* Colores base */
+  --color-blanco: #FFFFFF;
+  --color-fondo-claro: #E5EDFA;
+  --color-superficie: #FFFFFF;
 
-  /* 10 % · Acentos y soporte */
+  /* Acentos y soporte */
   --color-acento-1: #BBD0ED;
   --color-acento-2: #A2B7E4;
   --color-acento-3: #7187B9;
   --color-acento-4: #4A578B;
 
-  /* Texto y bordes (derivados de la paleta; contraste verificado ≥ 4.5:1) */
+  /* Texto y bordes */
   --color-texto-principal: #1A2340;
-  --color-texto-secundario: #4A578B;   /* = acento-4 */
-  --color-borde-suave: #BBD0ED;        /* = acento-1 */
-  --color-titulo: #2E3F6D;             /* títulos y datos destacados (= primario) */
-  --color-foco: #2E3F6D;               /* anillo de foco visible (teclado) */
-  --color-texto-suave-sobre-primario: rgba(229, 237, 250, 0.9);  /* párrafos sobre fondo cobalto */
+  --color-texto-secundario: #4A578B;
+  --color-borde-suave: #BBD0ED;
+  --color-titulo: #2E3F6D;
+  --color-foco: #2E3F6D;
+  --color-texto-suave-sobre-primario: rgba(229, 237, 250, 0.9);
 
-  /* ---------- Colores semánticos ---------- */
+  /* Colores semánticos */
   --color-alerta-roja: #DC2626;
-  --color-alerta-amarilla: #D97706;    /* solo para íconos/puntos; NO para texto */
+  --color-alerta-amarilla: #D97706;
   --color-alerta-verde: #16A34A;
   --color-alerta-roja-hover: #B91C1C;
 
-  /* Pares fondo/texto para insignias (contraste AA) */
+  /* Pares de insignias */
   --color-exito-fondo: #DCFCE7;   --color-exito-texto: #166534;
   --color-aviso-fondo: #FEF3C7;   --color-aviso-texto: #92400E;
   --color-peligro-fondo: #FEE2E2; --color-peligro-texto: #991B1B;
 
-  /* ---------- Medidas ---------- */
-  --tamano-base: 100%;               /* respeta la preferencia de tamaño del usuario */
+  /* Medidas y radios */
+  --tamano-base: 100%;
   --radio-sm: 6px;
   --radio-md: 8px;
   --radio-lg: 16px;
@@ -96,29 +85,29 @@
   --espacio-8: 32px;
 
   --ancho-barra-lateral: 260px;
-  --ancho-pagina: 72rem;             /* ancho máximo de las páginas públicas (portada, acceso) */
-  --zona-tactil-min: 44px;           /* tamaño mínimo de toque (4.1.5 · ergonomía) */
+  --ancho-pagina: 72rem;
+  --zona-tactil-min: 44px;
 
-  /* ---------- Sombras ---------- */
+  /* Sombras de elevación */
   --sombra-suave: 0 4px 6px -1px rgba(46, 63, 109, 0.08), 0 2px 4px -1px rgba(46, 63, 109, 0.05);
   --sombra-flotante: 0 8px 20px rgba(46, 63, 109, 0.18);
   --sombra-modal: 0 18px 40px rgba(26, 35, 64, 0.28);
 
-  /* ---------- Capas (z-index) ---------- */
+  /* Capas z-index */
   --z-barra-superior: 100;
   --z-barra-lateral: 120;
   --z-fondo-menu: 110;
-  --z-panel-mapa: 1000;       /* dentro de .contenedor-mapa (que aísla su propio contexto) */
+  --z-panel-mapa: 1000;
   --z-modal: 2000;
   --z-notificacion: 3000;
   --z-camuflaje: 4000;
 
-  /* ---------- Superposiciones ---------- */
+  /* Superposiciones y velos */
   --color-velo-modal: rgba(26, 35, 64, 0.6);
   --color-velo-claro: rgba(255, 255, 255, 0.94);
   --color-velo-sobre-primario: rgba(255, 255, 255, 0.12);
 
-  /* ---------- Modo camuflaje (calculadora) ---------- */
+  /* Modo camuflaje */
   --calc-fondo: #000000;
   --calc-tecla: #333333;
   --calc-tecla-operador: #FF9F0A;
@@ -126,19 +115,15 @@
   --calc-texto: #FFFFFF;
 }
 
-/* ---------- Escala tipográfica en pantallas pequeñas ---------- */
+/* Escala tipográfica móvil */
 @media (max-width: 700px) {
   :root {
-    --texto-titulo: 1.75rem;     /* 28 px */
-    --texto-subtitulo: 1.375rem; /* 22 px */
+    --texto-titulo: 1.75rem;
+    --texto-subtitulo: 1.375rem;
   }
 }
 
-/* =========================================================
-   MODO SIGILO / INTERFAZ OSCURA (4.1.4)
-   Se activa con <html data-tema="sigilo">. Evita destellos de
-   luz en la vía pública. Solo redefine tokens.
-========================================================= */
+/* Modo sigilo */
 :root[data-tema="sigilo"] {
   --color-primario: #141B33;
   --color-fondo-claro: #0B1020;

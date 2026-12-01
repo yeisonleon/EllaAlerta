@@ -5,12 +5,14 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>EllaAlerta — Selecciona tu perfil</title>
         <link rel="icon" href="assets/img/logo.png">
+        <!-- Estilos del proyecto -->
         <link rel="stylesheet" href="css/variables.css">
         <link rel="stylesheet" href="css/global.css">
         <link rel="stylesheet" href="css/especifico.css">
     </head>
     <body class="pagina-publica">
         <div class="publica-contenedor">
+            <!-- Encabezado público -->
             <header class="publica-encabezado">
                 <a class="publica-marca" href="index.html" aria-label="Volver a la portada">
                     <svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
@@ -19,13 +21,17 @@
                 </a>
             </header>
 
+            <!-- Diseño de acceso -->
             <main class="auth-diseno">
+                <!-- Panel lateral de marca -->
                 <section class="auth-lateral">
                     <h1 class="portada-titulo">Tu seguridad y tranquilidad son nuestra prioridad</h1>
                     <p class="portada-lema">Protección discreta que te acompaña en tus trayectos nocturnos al campus.</p>
                 </section>
 
+                <!-- Panel de acceso -->
                 <section class="auth-principal">
+                    <!-- Pestañas de acceso -->
                     <nav class="auth-pestanas" aria-label="Acceso">
                         <a class="auth-pestana" href="login.html">Iniciar Sesión</a>
                         <a class="auth-pestana activo" href="seleccion-perfil.html" aria-current="page">Crear Cuenta</a>
@@ -36,9 +42,10 @@
                         <p class="pagina-subtitulo seleccion-subtitulo">¿Cómo vas a utilizar EllaAlerta? Esto definirá tus herramientas y permisos.</p>
                     </div>
 
+                    <!-- Formulario selección perfil -->
                     <form id="formSeleccionPerfil" class="seleccion-formulario">
                         
-                        <!-- Opción 1: Estudiante -->
+                        <!-- Opción estudiante -->
                         <label class="opcion-perfil-tarjeta seleccionada">
                             <input type="radio" name="perfil" value="estudiante" class="oculto" checked>
                             <div class="opcion-perfil-icono">
@@ -53,7 +60,7 @@
                             </div>
                         </label>
 
-                        <!-- Opción 2: Red de Apoyo -->
+                        <!-- Opción red de apoyo -->
                         <label class="opcion-perfil-tarjeta">
                             <input type="radio" name="perfil" value="apoyo" class="oculto">
                             <div class="opcion-perfil-icono">
@@ -66,7 +73,7 @@
                             <div class="opcion-perfil-radio"></div>
                         </label>
 
-                        <!-- Opción 3: Seguridad Patrimonial -->
+                        <!-- Opción seguridad patrimonial -->
                         <label class="opcion-perfil-tarjeta">
                             <input type="radio" name="perfil" value="seguridad" class="oculto">
                             <div class="opcion-perfil-icono">
@@ -85,7 +92,9 @@
             </main>
         </div>
 
+        <!-- Notificación toast -->
         <div id="notificacionGlobal" class="notificacion" role="status" aria-live="polite"></div>
+        <!-- Scripts de página -->
         <script src="js/auth.js"></script>
     </body>
 </html>

@@ -1,59 +1,10 @@
-/*
-  ESPECÍFICO-EllaAlerta
-  Estilos que usa una sola pantalla o un solo segmento.
-  Si un componente empieza a repetirse en 2+ segmentos,
-  se debera a subir a global.css.
-
-  Reglas de este archivo
-    · Colores, tipografía, radios y espacios salen de variables.css.
-    · Ningún HTML lleva style="" en línea: todo vive en una clase.
-    · Cada sección cierra con su propio bloque @media.
-
-  Índice
-    A. PORTADA Y ACCESO (index, login, registro, seleccion-perfil)
-      A1. Base, encabezado y botones sobre cobalto
-      A2. Portada (hero)
-      A3. Carruseles
-      A4. Pie de página
-      A5. Acceso: login y registro
-      A6. Selección de perfil
-      A7. Responsive
-    B. ESTUDIANTE
-      B1. Menú: botón SOS
-      B2. Alerta SOS
-      B3. Modo camuflaje (calculadora)
-      B4. Rutas seguras
-      B5. Reporte rápido
-      B6. Mi Red de Confianza y Agregar contacto
-      B7. Historial
-      B8. Canales de ayuda
-      B9. Privacidad y configuración
-      B10. Perfil
-      B11. Patrón de botones y tutorial de memoria muscular
-      B12. Entrenamiento (pantalla inmersiva)
-      B13. Responsive
-    C. RED DE APOYO (receptores)
-      C1. Piezas compartidas (Centro de Monitoreo y Sala de Crisis)
-      C2. Centro de Monitoreo
-      C3. Historial de Avisos
-      C4. Mi Cuenta
-      C5. Sala de Crisis
-    D. SEGURIDAD PATRIMONIAL
-      D1. Analítica
-      D2. Mapa perimetral (Leaflet)
-      D3. Bandeja de alertas
-      D4. Historial de PDF exportados
-      D5. Configuración del campus
-      D6. Perfil del agente
-      D7. Responsive
-*/
+/* Estilos específicos */
 
 
-/*
-A. PORTADA Y ACCESO
-*/
+/* A. Portada y acceso */
 
-/* ---------- A1. Base, encabezado y botones sobre cobalto ---------- */
+/* === PÁGINAS: index.html, login.html, registro.html, seleccion-perfil.html === */
+/* Base y encabezado cobalto */
 body.pagina-publica {
   background-color: var(--color-primario);
   color: var(--color-blanco);
@@ -127,7 +78,8 @@ body.pagina-publica .tarjeta-base :focus-visible{
   border-color: var(--color-acento-1);
 }
 
-/* ---------- A2. Portada ---------- */
+/* === PÁGINA: index.html === */
+/* Portada principal */
 .portada-hero{
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -161,6 +113,8 @@ body.pagina-publica .tarjeta-base :focus-visible{
 .portada-insignia .icono{
   color: var(--color-acento-1);
 }
+
+/* === PÁGINAS: index.html, login.html, registro.html, seleccion-perfil.html === */
 .portada-titulo{
   font-size: var(--texto-titulo);
   line-height: 1.2;
@@ -170,6 +124,8 @@ body.pagina-publica .tarjeta-base :focus-visible{
   max-width: 36rem;
   color: var(--color-texto-suave-sobre-primario);
 }
+
+/* === PÁGINA: index.html === */
 .portada-acciones{
   display: flex;
   flex-wrap: wrap;
@@ -194,7 +150,7 @@ body.pagina-publica .tarjeta-base :focus-visible{
   height: auto;
   border-radius: var(--radio-lg); }
 
-/* ---------- A3. Carruseles (¿Cómo funciona?) ---------- */
+/* Carruseles de portada */
 .carruseles{
   display: flex;
   flex-direction: column;
@@ -284,7 +240,7 @@ body.pagina-publica .tarjeta-base :focus-visible{
   transform: scale(0.96);
 }
 
-/* ---------- A4. Pie de página ---------- */
+/* Pie de página */
 .publica-pie{
   margin-top: auto;
   padding-top: var(--espacio-6);
@@ -305,7 +261,8 @@ body.pagina-publica .tarjeta-base :focus-visible{
   color: var(--color-blanco);
 }
 
-/* ---------- A5. Acceso: login y registro ---------- */
+/* === PÁGINAS: login.html, registro.html, seleccion-perfil.html === */
+/* Login y registro */
 .auth-diseno{
   flex: 1;
   display: grid;
@@ -350,6 +307,8 @@ body.pagina-publica .tarjeta-base :focus-visible{
 .auth-pestana.activo{
   background-color: var(--color-blanco); color: var(--color-primario);
 }
+
+/* === PÁGINAS: login.html, registro.html === */
 .auth-tarjeta{
   padding: var(--espacio-8);
   gap: var(--espacio-5);
@@ -431,7 +390,8 @@ body.pagina-publica .tarjeta-base :focus-visible{
   text-underline-offset: 3px;
 }
 
-/* ---------- A6. Selección de perfil ---------- */
+/* === PÁGINA: seleccion-perfil.html === */
+/* Selección de perfil */
 .seleccion-titulo{
   color: var(--color-blanco);
   font-size: var(--texto-subtitulo);
@@ -510,7 +470,8 @@ body.pagina-publica .tarjeta-base :focus-visible{
   color: var(--color-primario);
 }
 
-/* ---------- A7. Responsive de Portada y Acceso ---------- */
+/* === PÁGINAS: index.html, login.html, registro.html, seleccion-perfil.html === */
+/* Responsive portada y acceso */
 @media (max-width: 900px){
   .portada-hero-texto, .portada-hero-imagen, .auth-lateral, .auth-principal{
     grid-column: 1 / -1;
@@ -549,11 +510,12 @@ body.pagina-publica .tarjeta-base :focus-visible{
 }
 
 
-/* =========================================================
-  B. ESTUDIANTE
-========================================================= */
+/* B. Estudiante */
 
-/* ---------- B1. Botón SOS del menú lateral ---------- */
+/* === PÁGINAS: agregar-contacto.html, alerta.html, canales-ayuda.html, estudiante/configuracion.html,
+estudiante/historial.html, patron-botones.html, estudiante/perfil.html, privacidad.html,
+red-confianza.html, reporte.html, rutas.html, tutorial-memoria.html === */
+/* Botón SOS lateral */
 .btn-sos-lateral{
   display: flex;
   align-items: center;
@@ -575,7 +537,8 @@ body.pagina-publica .tarjeta-base :focus-visible{
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-blanco) 25%, transparent);
 }
 
-/* ---------- B2. Alerta SOS ---------- */
+/* === PÁGINA: alerta.html === */
+/* Alerta SOS */
 .sos-panel-principal{
   display: flex;
   flex-direction: column;
@@ -595,7 +558,7 @@ body.pagina-publica .tarjeta-base :focus-visible{
   color: var(--color-texto-secundario);
 }
 
-/* Botón de pánico: grande, en el centro */
+/* Botón de pánico */
 .btn-sos-gigante {
   width: 200px;
   height: 200px;
@@ -621,7 +584,7 @@ body.pagina-publica .tarjeta-base :focus-visible{
   transform: scale(0.96);
 }
 
-/* Estados que alterna app.js */
+/* Estados del botón SOS */
 .btn-sos-gigante.manteniendo{
   transform: scale(0.96);
   box-shadow: 0 4px 12px color-mix(in srgb, var(--color-alerta-roja) 45%, transparent);
@@ -697,7 +660,7 @@ body.pagina-publica .tarjeta-base :focus-visible{
   font-weight: var(--peso-negrita);
 }
 
-/* ---------- B3. Modo camuflaje (calculadora falsa) ---------- */
+/* Modo camuflaje */
 .capa-camuflaje{
   display: none;
   position: fixed;
@@ -777,8 +740,9 @@ body.pagina-publica .tarjeta-base :focus-visible{
   padding-left: 8%;
 }
 
-/* ---------- B4. Rutas seguras ---------- */
-/* Contenedor del buscador con posición relativa para anclar la lista */
+/* === PÁGINA: rutas.html === */
+/* Rutas seguras */
+/* Buscador de destino */
 .caja-busqueda-destino {
   position: relative;
   display: flex;
@@ -789,7 +753,6 @@ body.pagina-publica .tarjeta-base :focus-visible{
   border-radius: var(--radio-md);
 }
 
-/* Input limpio sin bordes */
 .entrada-destino-buscador {
   border: none;
   background: transparent;
@@ -808,7 +771,7 @@ body.pagina-publica .tarjeta-base :focus-visible{
 .punto-seguro-icono { width: 32px; height: 32px; }
 .punto-seguro-nombre { font-size: var(--texto-pequeno); }
 
-/* Mapa Interactivo de Rutas (Leaflet) */
+/* Mapa Leaflet - Rutas */
 .tarjeta-mapa-ruta {
     position: relative;
     display: flex;
@@ -816,7 +779,7 @@ body.pagina-publica .tarjeta-base :focus-visible{
     border: 1px solid var(--color-borde-suave);
     min-height: 480px;
     padding: 0;
-    overflow: hidden; /* Evita que el mapa sobresalga de los bordes redondeados */
+    overflow: hidden;
 }
 
 .mapa-controles {
@@ -859,7 +822,7 @@ body.pagina-publica .tarjeta-base :focus-visible{
     z-index: 1;
 }
 
-/* Marcadores personalizados para Leaflet */
+/* Marcadores Leaflet */
 .marcador-personalizado {
     display: flex;
     align-items: center;
@@ -873,7 +836,7 @@ body.pagina-publica .tarjeta-base :focus-visible{
 .marcador-punto-seguro { background-color: #16a34a; border: 2px solid white; }
 .marcador-punto-comercial { background-color: #d97706; border: 2px solid white; }
 
-/* Lista flotante de sugerencias del buscador */
+/* Sugerencias del buscador */
 .sugerencias-desplegable {
     position: absolute;
     top: 100%;
@@ -910,7 +873,8 @@ body.pagina-publica .tarjeta-base :focus-visible{
 .sugerencia-nombre { font-size: var(--texto-ui); font-weight: var(--peso-negrita); color: var(--color-titulo); }
 .sugerencia-detalle { font-size: var(--texto-pequeno); color: var(--color-texto-secundario); }
 
-/* --- Estilos base para los botones de las rutas --- */
+/* === PÁGINAS: rutas.html, bandeja-alerta.html === */
+/* Botones de ruta */
 .ruta-opcion-tarjeta {
     display: flex;
     flex-direction: column;
@@ -947,21 +911,21 @@ body.pagina-publica .tarjeta-base :focus-visible{
     transition: color 0.2s ease;
 }
 
-/* --- ESTADO ENCENDIDO ("PINTADO") --- */
+/* Estado seleccionado */
 .ruta-opcion-tarjeta.seleccionada {
     border-color: var(--color-primario);
-    background-color: var(--color-acento-1); /* Pinta toda la tarjeta de azul oscuro */
-    box-shadow: var(--color-primario); /* Le da un ligero relieve */
-    transform: translateY(-2px); /* La levanta un poquito para destacar */
+    background-color: var(--color-acento-1);
+    box-shadow: var(--color-primario);
+    transform: translateY(-2px);
 }
 
-/* Invierte los colores del texto e ícono a blanco puro para contraste máximo */
 .ruta-opcion-tarjeta.seleccionada .ruta-opcion-superior,
 .ruta-opcion-tarjeta.seleccionada .ruta-opcion-desc {
     color: var(--color-primario); 
 }
 
-/* ---------- B5. Reporte rápido ---------- */
+/* === PÁGINA: reporte.html === */
+/* Reporte rápido */
 .reporte-ubicacion {
   display: flex;
   align-items: center;
@@ -975,10 +939,12 @@ body.pagina-publica .tarjeta-base :focus-visible{
 .interruptor-fila-inicial { padding-bottom: 0; border-top: none; }
 .reporte-anonimo-info { display: flex; align-items: flex-start; gap: var(--espacio-3); }
 
-/* ---------- B6. Mi Red de Confianza y Agregar contacto ---------- */
+/* === PÁGINA: red-confianza.html === */
+/* Red de confianza y contactos */
 .lista-contactos-confianza { display: flex; flex-direction: column; }
 
-/* Fila que pinta app.js */
+/* === PÁGINAS: red-confianza.html, sala-crisis.html === */
+/* Fila de contacto */
 .contacto-confianza-fila {
   display: flex;
   align-items: center;
@@ -997,6 +963,8 @@ body.pagina-publica .tarjeta-base :focus-visible{
   flex-wrap: wrap;
   gap: var(--espacio-2);
 }
+
+/* === PÁGINAS: red-confianza.html, estudiante/historial.html === */
 .btn-secundario.btn-eliminar {
   color: var(--color-peligro-texto);
   border-color: var(--color-peligro-fondo);
@@ -1006,7 +974,8 @@ body.pagina-publica .tarjeta-base :focus-visible{
   border-color: var(--color-alerta-roja);
 }
 
-/* Tarjetas de resumen (KPI) */
+/* === PÁGINA: red-confianza.html === */
+/* Tarjetas resumen KPI */
 .tarjeta-kpi { padding: var(--espacio-4); }
 .tarjeta-kpi .tarjeta-subtitulo { text-transform: uppercase; font-size: var(--texto-pequeno); font-weight: var(--peso-negrita); }
 .tarjeta-kpi .tarjeta-titulo { margin: var(--espacio-2) 0; font-size: var(--texto-subtitulo); }
@@ -1017,6 +986,7 @@ body.pagina-publica .tarjeta-base :focus-visible{
 .tarjeta-kpi-destacada .tarjeta-titulo { padding-top: 6px; font-size: var(--texto-seccion); color: var(--color-blanco); }
 .tarjeta-transparente { padding: 0; background: transparent; border: none; box-shadow: none; }
 
+/* === PÁGINA: agregar-contacto.html === */
 .avatar-vista-previa-xl {
   width: 64px;
   height: 64px;
@@ -1049,7 +1019,7 @@ body.pagina-publica .tarjeta-base :focus-visible{
   color: var(--color-blanco);
 }
 
-/* Tarjetas de permiso con radio personalizado */
+/* Tarjetas de permiso */
 .opcion-radio-tarjeta {
   display: flex;
   align-items: flex-start;
@@ -1083,10 +1053,12 @@ body.pagina-publica .tarjeta-base :focus-visible{
 .radio-tarjeta-titulo { font-weight: var(--peso-negrita); color: var(--color-titulo); }
 .radio-tarjeta-desc { font-size: var(--texto-pequeno); color: var(--color-texto-secundario); }
 
-/* ---------- B7. Historial ---------- */
+/* === PÁGINA: estudiante/historial.html === */
+/* Historial estudiante */
 .tarjeta-historial { padding-top: var(--espacio-4); }
 
-/* ---------- B8. Canales de ayuda ---------- */
+/* === PÁGINA: canales-ayuda.html === */
+/* Canales de ayuda */
 .linea-ayuda-info { display: flex; align-items: center; gap: var(--espacio-4); }
 .linea-ayuda-icono {
   width: 52px;
@@ -1104,7 +1076,8 @@ body.pagina-publica .tarjeta-base :focus-visible{
 .linea-ayuda-numero { font-size: var(--texto-cuerpo); font-weight: var(--peso-negrita); color: var(--color-primario); margin-top: var(--espacio-1); }
 .btn-llamar { min-width: 120px; }
 
-/* ---------- B9. Privacidad y configuración ---------- */
+/* === PÁGINAS: estudiante/configuracion.html, privacidad.html === */
+/* Privacidad y configuración */
 .tarjeta-interactiva {
   display: flex;
   align-items: center;
@@ -1123,6 +1096,7 @@ body.pagina-publica .tarjeta-base :focus-visible{
 .tarjeta-interactiva:hover { border-color: var(--color-acento-3); }
 .ajuste-titulo { font-weight: var(--peso-negrita); color: var(--color-titulo); }
 
+/* === PÁGINA: privacidad.html === */
 .privacidad-cabecera {
   margin-top: calc(var(--espacio-2) * -1);
   margin-right: calc(var(--espacio-2) * -1);
@@ -1139,11 +1113,13 @@ body.pagina-publica .tarjeta-base :focus-visible{
 .modal-texto-largo { line-height: 1.6; }
 .modal-titulo-peligro { color: var(--color-alerta-roja); }
 
-/* ---------- B10. Perfil ---------- */
+/* === PÁGINA: estudiante/perfil.html === */
+/* Perfil estudiante */
 .perfil-avatar-mediano { width: 64px; height: 64px; font-size: var(--texto-seccion); }
 .perfil-nombre-compacto { font-size: var(--texto-cuerpo); }
 
-/* ---------- B11. Patrón de botones y tutorial de memoria muscular ---------- */
+/* === PÁGINA: patron-botones.html === */
+/* Patrón de botones */
 .lista-preajustes-patron { display: flex; flex-direction: column; gap: var(--espacio-3); }
 .preajuste-titulo { font-weight: var(--peso-negrita); color: var(--color-titulo); }
 .preajuste-punto {
@@ -1164,6 +1140,7 @@ body.pagina-publica .tarjeta-base :focus-visible{
 }
 .aviso-invitacion-caja.aviso-alerta { border-left-color: var(--color-alerta-roja); }
 
+/* === PÁGINAS: patron-botones.html, tutorial-memoria.html === */
 .teclas-chips-cuadricula { display: flex; flex-wrap: wrap; gap: 10px; }
 .chips-centrados { justify-content: center; }
 
@@ -1183,7 +1160,8 @@ button.tecla-pildora { cursor: pointer; transition: background-color 0.2s ease; 
 button.tecla-pildora:hover { background-color: var(--color-fondo-claro); }
 button.tecla-pildora:active { background-color: var(--color-acento-1); }
 
-/* Ranuras del patrón (se llenan al pulsar teclas) */
+/* === PÁGINAS: patron-botones.html, tutorial-memoria.html, entrenamiento.html === */
+/* Ranuras del patrón */
 .capsula {
   min-width: var(--zona-tactil-min);
   height: var(--zona-tactil-min);
@@ -1201,12 +1179,16 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
   color: var(--color-blanco);
   border-color: var(--color-primario);
 }
+
+/* === PÁGINA: patron-botones.html === */
 .capsula-patron { width: 50px; border-radius: var(--radio-pildora); }
 .capsula-patron.completada { width: auto; padding: 0 var(--espacio-4); }
+
+/* === PÁGINA: tutorial-memoria.html === */
 .capsula-racha { width: 28px; height: 28px; }
 .capsula-intento { width: auto; min-width: 50px; padding: 0 var(--espacio-4); border-radius: var(--radio-pildora); }
 
-/* Tutorial de memoria muscular */
+/* Tutorial muscular */
 .tutorial-aviso {
   margin-bottom: var(--espacio-5);
   padding: var(--espacio-3) var(--espacio-4);
@@ -1237,7 +1219,8 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
 .practica-icono-exito { display: flex; justify-content: center; margin-bottom: var(--espacio-4); color: var(--color-alerta-verde); }
 .btn-tutorial-principal { margin-bottom: 10px; }
 
-/* --------- B12. Entrenamiento (pantalla inmersiva sobre fondo primario) --------- */
+/* === PÁGINA: entrenamiento.html === */
+/* Entrenamiento inmersivo */
 .pagina-entrenamiento { background-color: var(--color-primario); color: var(--color-blanco); }
 
 .entrenamiento-inicial {
@@ -1251,7 +1234,7 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
     position: relative;
 }
 
-/* El encabezado queda centrado arriba del panel */
+/* Encabezado centrado */
 .entrenamiento-encabezado {
     display: flex;
     flex-direction: column;
@@ -1260,7 +1243,7 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
     margin-bottom: var(--espacio-6);
 }
 
-/* Posicionamos el botón "Omitir" en la esquina superior derecha */
+/* Botón omitir */
 .entrenamiento-encabezado .btn-secundario {
     position: absolute;
     top: var(--espacio-4);
@@ -1275,27 +1258,24 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
 .entrenamiento-titulo { font-size: 1.75rem; font-weight: var(--peso-negrita); }
 .entrenamiento-subtitulo { max-width: 400px; font-size: 1rem; color: var(--color-blanco); opacity: 0.9; }
 
-/* --- TARJETA CENTRAL BLANCA --- */
+/* Tarjeta central */
 .panel-entrenamiento { 
     display: flex; 
     flex-direction: column; 
     align-items: center; 
-    /* Aumentamos el gap entre los bloques internos para darle más aire */
     gap: 28px; 
     background-color: var(--color-fondo-claro, #F0F4F8); 
-    /* Más padding vertical para alargar la tarjeta */
     padding: 50px 40px; 
     border-radius: var(--radio-lg); 
     width: 100%;
     max-width: 520px;
-    /* Un alto mínimo asegura que no se vea achaparrada en pantallas grandes */
     min-height: 580px; 
 }
 
 .encabezado-entrenamiento-pildora {
     padding: 8px 16px;
     border-radius: var(--radio-pildora);
-    background-color: var(--color-primario); /* Invertido para contrastar con la tarjeta */
+    background-color: var(--color-primario);
     color: var(--color-blanco);
     font-size: var(--texto-pequeno);
     font-weight: var(--peso-negrita);
@@ -1308,13 +1288,12 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
   opacity: 1;
 }
 
-/* Textos dentro de la tarjeta ahora son oscuros */
 .texto-posterior { 
     max-width: 300px; 
     font-size: var(--texto-ui); 
     font-weight: var(--peso-negrita); 
     color: var(--color-primario); 
-    line-height: 1.5; /* Mejora la legibilidad en las dos líneas */
+    line-height: 1.5;
 }
 
 .contador-texto { 
@@ -1324,17 +1303,16 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
     margin-top: 10px;
 }
 
-/* Fuerza el color oscuro del número ignorando el style inline del HTML */
 .contador-texto strong { color: var(--color-primario) !important; }
 
 .capsulas-entrenamiento { display: flex; gap: var(--espacio-3); margin: 10px 0; }
 
 .capsulas-entrenamiento .capsula {
     width: 50px;
-    height: 24px; /* Aplastadas como en tu diseño */
+    height: 24px;
     border-radius: 999px;
     background-color: transparent;
-    border: 2px solid var(--color-primario); /* Borde oscuro */
+    border: 2px solid var(--color-primario);
 }
 
 .capsulas-entrenamiento .capsula.completada { 
@@ -1348,7 +1326,6 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
     justify-content: center;
     gap: 10px;
     width: 100%;
-    /* margin-top: auto lo empuja hacia el fondo del contenedor flex */
     margin-top: auto; 
     padding: 14px var(--espacio-5);
     border: none;
@@ -1359,7 +1336,8 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
     font-weight: var(--peso-negrita);
 }
 
-/* ---------- B13. Responsive de Estudiante ---------- */
+/* === PÁGINAS: alerta.html, canales-ayuda.html === */
+/* Responsive estudiante */
 @media (max-width: 700px) {
   .btn-sos-gigante { width: 170px; height: 170px; }
   .tarjeta-fila { align-items: stretch; }
@@ -1367,22 +1345,18 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
 }
 
 
-/* =========================================================
-  C. RED DE APOYO (receptores)
-  Pantallas: Centro de Monitoreo, Historial de Avisos,
-  Mi Cuenta y Sala de Crisis.
-========================================================= */
+/* C. Red de apoyo */
 
-/* ---------- C1. Piezas compartidas (Centro de Monitoreo y Sala de Crisis) ---------- */
+/* === PÁGINAS: centro-monitoreo.html, sala-crisis.html === */
+/* Piezas compartidas apoyo */
 .sin-margen-sup { margin-top: 0; }
 
-/* Tarjeta "a sangre": cabecera, mapa y pie sin relleno propio */
+/* Tarjeta a sangre */
 .tarjeta-panel { padding: 0; overflow: hidden; }
 .panel-cabecera { padding: var(--espacio-5) var(--espacio-5) 0; }
 .panel-cabecera-nota { margin-top: 0; font-weight: var(--peso-normal); }
 
-/* Mapa dentro de la tarjeta a sangre.
-  Selectores compuestos para ganarle al responsive de .contenedor-mapa (≤700px, global.css) */
+/* Mapa en tarjeta */
 .contenedor-mapa.mapa-panel { flex: 1; border: none; border-radius: 0; }
 .contenedor-mapa.mapa-vivo { min-height: 340px; }
 .contenedor-mapa.mapa-crisis {
@@ -1390,18 +1364,19 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
   border-top: 1px solid var(--color-borde-suave);
 }
 
-/* ---------- C2. Centro de Monitoreo ---------- */
+/* === PÁGINA: centro-monitoreo.html === */
+/* Centro de monitoreo */
 
-/* Estructura dividida de la pantalla (Master-Detail) */
+/* Estructura maestro-detalle */
 .fila-monitoreo-maestra {
     display: grid;
-    grid-template-columns: 380px 1fr; /* Columna izquierda fija, derecha fluida */
+    grid-template-columns: 380px 1fr;
     gap: var(--espacio-5);
     align-items: stretch;
-    min-height: calc(100vh - 180px); /* Ocupa el alto disponible de la ventana */
+    min-height: calc(100vh - 180px);
 }
 
-/* Panel Izquierdo: Lista con scroll */
+/* Panel izquierdo - Lista */
 .panel-casos-activos {
     display: flex;
     flex-direction: column;
@@ -1422,7 +1397,6 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* Efecto suave al hacer clic/enfocar, usando el color primario de tu tema */
 .selector-compacto:focus, 
 .selector-compacto:focus-visible {
     outline: none;
@@ -1437,12 +1411,11 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
     flex-direction: column;
     gap: var(--espacio-3);
     margin-top: var(--espacio-3);
-    /* Ocultar barra de scroll para limpieza visual */
     scrollbar-width: none;
 }
 .lista-casos-scroll::-webkit-scrollbar { display: none; }
 
-/* Tarjetas individuales de cada caso */
+/* Tarjetas de caso */
 .tarjeta-caso-monitoreo {
     padding: var(--espacio-3);
     border: 1px solid var(--color-borde-suave);
@@ -1485,7 +1458,7 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
     text-overflow: ellipsis;
 }
 
-/* Panel Derecho: Mapa Maestro */
+/* Panel derecho - Mapa */
 .panel-mapa-maestro {
     display: flex;
     flex-direction: column;
@@ -1513,14 +1486,14 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
 }
 
 .mapa-pie-ubicacion {
-    padding: var(--espacio-4) var(--espacio-5); /* Aproximadamente 16px 20px */
+    padding: var(--espacio-4) var(--espacio-5);
     background-color: var(--color-blanco);
     font-size: var(--texto-pequeno);
     color: var(--color-texto-principal);
-    line-height: 1.4; /* Mejora la lectura en pantallas estrechas */
+    line-height: 1.4;
 }
 
-/* Ajustes Responsive */
+/* Responsive monitoreo */
 @media (max-width: 1024px) {
     .fila-monitoreo-maestra {
         grid-template-columns: 300px 1fr;
@@ -1530,20 +1503,21 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
 @media (max-width: 768px) {
     .fila-monitoreo-maestra {
         display: flex;
-        flex-direction: column-reverse; /* El mapa arriba, la lista abajo */
+        flex-direction: column-reverse;
     }
     
     .panel-mapa-maestro {
-        height: 400px; /* Altura fija para el mapa en celular */
+        height: 400px;
         min-height: 400px;
     }
     
     .panel-casos-activos {
-        height: 350px; /* Altura fija para la lista con scroll */
+        height: 350px;
     }
 }
 
-/* ---------- C3. Historial de Avisos ---------- */
+/* === PÁGINA: historial-avisos.html === */
+/* Historial de avisos */
 .filtros-barra {
   display: flex;
   flex-wrap: wrap;
@@ -1553,14 +1527,16 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
 .aviso-fila { align-items: flex-start; }
 .aviso-contenido { display: flex; gap: var(--espacio-3); }
 
-/* ---------- C4. Mi Cuenta ---------- */
+/* === PÁGINA: mi-cuenta.html === */
+/* Mi cuenta */
 .usuario-perfil-enlace.cuenta-activa { background-color: var(--color-velo-sobre-primario); }
 .cuenta-nombre { margin-top: var(--espacio-4); margin-bottom: var(--espacio-2); }
 .cuenta-insignia { margin-bottom: var(--espacio-4); }
 .cuenta-cerrar-sesion { margin-top: var(--espacio-6); }
 .cuenta-columna { gap: var(--espacio-5); }
 
-/* ---------- C5. Sala de Crisis ---------- */
+/* === PÁGINA: sala-crisis.html === */
+/* Sala de crisis */
 .nav-item.nav-crisis {
   background-color: var(--color-alerta-roja);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-blanco) 25%, transparent);
@@ -1595,7 +1571,7 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
   color: var(--color-primario);
 }
 
-/* Botones de respuesta y de llamada */
+/* Botones respuesta y llamada */
 .acciones-respuesta { gap: var(--espacio-3); margin-top: auto; }
 .acciones-llamada { gap: var(--espacio-3); margin-top: var(--espacio-3); }
 .btn-llamada { background-color: var(--color-acento-4); }
@@ -1603,7 +1579,7 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
 
 .respondientes-contenido { padding: 0 var(--espacio-5) var(--espacio-5); }
 
-/* Aviso de llamadas realizadas (lo pinta app.js) */
+/* Aviso de llamadas */
 .aviso-aut {
   margin-top: var(--espacio-3);
   padding: var(--espacio-3) var(--espacio-4);
@@ -1615,7 +1591,8 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
   color: var(--color-titulo);
 }
 
-/* Marcadores Leaflet en Sala de Crisis */
+/* === PÁGINAS: centro-monitoreo.html, sala-crisis.html === */
+/* Marcadores Leaflet - Crisis */
 .marcador-crisis {
     display: flex;
     align-items: center;
@@ -1630,7 +1607,7 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
     border: 3px solid white;
 }
 
-/* Efecto de pulso en vivo para la alerta */
+/* Pulso de alerta */
 @keyframes pulso-alerta-mapa {
     0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
     70% { box-shadow: 0 0 0 20px rgba(239, 68, 68, 0); }
@@ -1646,28 +1623,29 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
     border: 2px solid white;
 }
 
+/* === PÁGINA: sala-crisis.html === */
 .contenedor-mapa.mapa-panel.mapa-crisis {
-    flex: 1; /* Ocupa el espacio restante de la tarjeta */
-    min-height: 300px; /* Altura mínima obligatoria */
+    flex: 1;
+    min-height: 300px;
     position: relative;
     border-top: 1px solid var(--color-borde-suave);
-    border-radius: 0 0 var(--radio-lg) var(--radio-lg); /* Respeta los bordes de la tarjeta */
+    border-radius: 0 0 var(--radio-lg) var(--radio-lg);
 }
 
-/* Contenedor interno del mapa de Leaflet */
+/* Contenedor mapa Leaflet */
 .lienzo-mapa-crisis {
     width: 100%;
     height: 100%;
-    min-height: 300px; /* Refuerzo de altura mínima */
+    min-height: 300px;
     position: absolute;
     inset: 0;
     z-index: 1;
 }
 
-/* Nuevo contenedor para el mapa a lo ancho de la pantalla */
+/* Mapa a lo ancho */
 .tarjeta-mapa-ancho-completo {
     width: 100%;
-    min-height: 350px; /* Altura forzada para el padre */
+    min-height: 350px;
     border: 1px solid var(--color-borde-suave);
     border-radius: var(--radio-lg);
     background-color: var(--color-superficie);
@@ -1681,7 +1659,7 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
 .mapa-crisis-ancho {
     width: 100%;
     flex: 1;
-    min-height: 350px !important; /* Blinda contra global.css en móviles */
+    min-height: 350px !important;
     position: relative;
     display: block;
 }
@@ -1695,7 +1673,7 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
     z-index: 1;
 }
 
-/* --- Comportamiento Responsive para Sala de Crisis --- */
+/* Responsive sala de crisis */
 @media (max-width: 900px) {
     .fila-tarjetas-crisis {
         display: flex;
@@ -1704,12 +1682,12 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
     }
     
     .tarjeta-altura-completa {
-        height: auto; /* Libera la altura fija en móviles */
+        height: auto;
     }
     
     .lista-contactos-scroll {
         height: auto;
-        max-height: 300px; /* Evita que la lista sea infinita en celular */
+        max-height: 300px;
     }
     
     .tarjeta-mapa-ancho-completo {
@@ -1718,13 +1696,10 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
 }
 
 
-/* =========================================================
-  D. SEGURIDAD PATRIMONIAL
-  Pantallas: Bandeja de alertas, Mapa perimetral, Analítica,
-  Historial, Configuración y Perfil del agente.
-========================================================= */
+/* D. Seguridad patrimonial */
 
-/* ---------- D1. Analítica ---------- */
+/* === PÁGINA: analitica.html === */
+/* Analítica y métricas */
 .tarjeta-metrica { gap: var(--espacio-3); }
 .metrica-encabezado { display: flex; align-items: center; justify-content: space-between; gap: var(--espacio-3); }
 .metrica-valor { font-size: var(--texto-subtitulo); font-weight: var(--peso-negrita); color: var(--color-titulo); line-height: 1.2; }
@@ -1741,10 +1716,12 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
   font-weight: var(--peso-negrita);
 }
 
-/* Selector de campus del encabezado (Bandeja y Mapa perimetral) */
+/* === PÁGINAS: bandeja-alerta.html, mapa-perimetral.html === */
+/* Selector de campus */
 .selector-campus { width: auto; font-weight: var(--peso-negrita); }
 
-/* ---------- D2. Mapa perimetral (Leaflet) ---------- */
+/* === PÁGINA: mapa-perimetral.html === */
+/* Mapa perimetral Leaflet */
 .tarjeta-mapa { padding: 0; gap: 0; overflow: hidden; }
 .contenedor-mapa > #mapa-zonas { position: absolute; inset: 0; width: 100%; height: 100%; }
 
@@ -1794,7 +1771,7 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
 .item-leyenda { display: inline-flex; align-items: center; gap: 6px; }
 .leyenda-derecha { color: var(--color-texto-secundario); font-weight: var(--peso-negrita); }
 
-/* Clase para ocultar el panel de filtros mediante toggle */
+/* Ocultar panel filtros */
 .panel-filtros.oculto {
     opacity: 0;
     pointer-events: none;
@@ -1802,12 +1779,12 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
     transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-/* Transición suave por defecto */
 .panel-filtros {
     transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-/* Ajustes de tipografía para los popups de Leaflet en este mapa */
+/* === PÁGINAS: rutas.html, centro-monitoreo.html, sala-crisis.html, mapa-perimetral.html === */
+/* Popups Leaflet */
 .leaflet-popup-content b {
     font-size: var(--texto-ui);
     color: var(--color-titulo);
@@ -1820,8 +1797,9 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
     color: var(--color-texto-secundario);
 }
 
-/* ---------- D3. Bandeja de alertas ---------- */
-/* Borde izquierdo de estado en las tarjetas de alerta (rojo = pendiente, verde = atendida) */
+/* === PÁGINA: bandeja-alerta.html === */
+/* Bandeja de alertas */
+/* Borde de estado */
 .ruta-opcion-tarjeta.alerta-tarjeta-roja { border-left: 4px solid var(--color-alerta-roja); }
 .ruta-opcion-tarjeta.alerta-tarjeta-verde { border-left: 4px solid var(--color-alerta-verde); }
 
@@ -1838,12 +1816,13 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
 }
 .mapa-ruta-marco > #map { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-/* Detalle de la alerta seleccionada */
+/* Detalle de alerta */
 .detalle-titulo { margin: var(--espacio-3) 0 var(--espacio-1); font-size: var(--texto-cuerpo); color: var(--color-titulo); }
 .detalle-direccion { font-size: var(--texto-pequeno); color: var(--color-texto-secundario); }
 .detalle-coordenadas { margin-bottom: 10px; font-size: var(--texto-pequeno); text-align: center; color: var(--color-texto-secundario); }
 
-/* ---------- D4. Historial de PDF exportados ---------- */
+/* === PÁGINA: seguridad/historial.html === */
+/* Historial PDF exportados */
 .filtro-meses {
   display: inline-flex;
   align-items: center;
@@ -1912,7 +1891,7 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
   color: var(--color-texto-secundario);
 }
 
-/* Tamaño extendido para el visor de PDF */
+/* Visor de PDF */
 .modal-caja.modal-pdf {
     max-width: 900px;
     width: 95%;
@@ -1925,20 +1904,21 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
 
 @media (max-width: 768px) {
     .modal-cuerpo {
-        height: 450px !important; /* Ajuste para pantallas pequeñas */
+        height: 450px !important;
     }
 }
 
 @media (max-width: 768px) {
     .modal-cuerpo {
-        height: 450px !important; /* Ajuste para pantallas pequeñas */
+        height: 450px !important;
     }
 }
 
-/* ---------- D5. Configuración del campus ---------- */
-/* Usa .lista-opciones-config, .fila-configuracion e .info-configuracion de global.css */
+/* === PÁGINA: seguridad/configuracion.html === */
+/* Configuración del campus */
 
-/* ---------- D6. Perfil del agente ---------- */
+/* === PÁGINA: seguridad/perfil.html === */
+/* Perfil del agente */
 .perfil-codigo-agente { margin-top: 10px; }
 .perfil-tarjeta-amplia { gap: var(--espacio-6); }
 .perfil-cabecera-seccion { display: flex; align-items: center; gap: 10px; }
@@ -1946,10 +1926,9 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
 .perfil-dato-caja-suave { background-color: var(--color-fondo-claro); }
 .perfil-dato-valor-menor { font-size: var(--texto-pequeno); }
 
-/* ---------- D7. Responsive de Seguridad ---------- */
+/* === PÁGINA: mapa-perimetral.html === */
+/* Responsive seguridad */
 @media (max-width: 700px) {
-  /* El panel de filtros baja debajo del mapa para no taparlo
-     (el .contenedor-mapa en columna invertida está en global.css) */
   .contenedor-mapa > #mapa-zonas { position: relative; min-height: 320px; }
   .panel-filtros { position: static; width: 100%; max-height: none; border-radius: 0; border-width: 1px 0 0; box-shadow: none; }
   .leyenda-mapa { padding: var(--espacio-4); }

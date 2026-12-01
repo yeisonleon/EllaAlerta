@@ -5,13 +5,14 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>EllaAlerta - Centro de Monitoreo</title>
         <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+        <!-- Estilos del proyecto -->
         <link rel="stylesheet" href="../css/variables.css">
         <link rel="stylesheet" href="../css/global.css">
         <link rel="stylesheet" href="../css/especifico.css">
     </head>
     <body>
         <div class="entorno-estudiante">
-            <!-- MENÚ LATERAL -->
+            <!-- Menú lateral -->
             <div id="fondoMenu" class="fondo-menu"></div>
             <aside class="barra-lateral" id="barraLateral">
                 <div class="barra-lateral-superior">
@@ -59,7 +60,9 @@
                 </div>
             </aside>
 
+            <!-- Área de trabajo -->
             <main class="area-trabajo">
+                <!-- Barra superior móvil -->
                 <div class="barra-superior">
                     <button type="button" id="btnMenu" class="btn-menu" aria-label="Mostrar menú" aria-controls="barraLateral" aria-expanded="false">
                         <svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line></svg>
@@ -67,6 +70,7 @@
                     <span class="barra-superior-marca">EllaAlerta</span>
                 </div>
 
+                <!-- Encabezado de página -->
                 <header class="pagina-encabezado">
                     <div>
                         <span class="pagina-antetitulo">Red de Apoyo</span>
@@ -81,14 +85,14 @@
                     </div>
                 </header>
 
-                <!-- Contenedor principal: Lista Izquierda / Mapa Derecha -->
+                <!-- Lista y mapa -->
                 <section class="cuadricula-2-col-dividida fila-monitoreo-maestra">
                     
-                    <!-- Columna Izquierda: Lista de Casos Activos -->
+                    <!-- Columna lista de casos -->
                     <div class="tarjeta-base panel-casos-activos">
                         <div class="tarjeta-cabecera-bloque cabecera-fila">
                             <h2 class="tarjeta-titulo">Casos Activos</h2>
-                            <!-- Menú de filtros rápido -->
+                            <!-- Filtros rápidos -->
                             <select id="filtroCasos" class="control-formulario selector-compacto" aria-label="Filtrar casos">
                                 <option value="todas" selected>Todas</option>
                                 <option value="peligro">Peligro / SOS</option>
@@ -96,13 +100,13 @@
                             </select>
                         </div>
                         
-                        <!-- Contenedor de la lista de tarjetas (se inyectarán por JS) -->
+                        <!-- Contenedor de tarjetas -->
                         <div id="lista-casos-monitoreo" class="lista-casos-scroll">
-                            <!-- JS inyecta las tarjetas aquí -->
+                            <!-- Tarjetas generadas por JS -->
                         </div>
                     </div>
 
-                    <!-- Columna Derecha: Mapa en vivo -->
+                    <!-- Columna mapa en vivo -->
                     <div class="tarjeta-base tarjeta-panel panel-mapa-maestro">
                         <div class="tarjeta-cabecera-bloque cabecera-fila panel-cabecera">
                             <h2 class="tarjeta-titulo">Radar de Lima Metropolitana</h2>
@@ -115,7 +119,7 @@
                         </div>
                         
                         <div class="contenedor-mapa mapa-panel mapa-monitoreo">
-                            <!-- Lienzo interactivo de Leaflet -->
+                            <!-- Lienzo del mapa -->
                             <div id="mapa-centro-monitoreo" class="lienzo-mapa-monitoreo"></div>
                         </div>
                         
@@ -126,6 +130,7 @@
                 </section>
             </main>
         </div>
+        <!-- Scripts de página -->
         <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
         <script src="../js/app.js"></script>
     </body>

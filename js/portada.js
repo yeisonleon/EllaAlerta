@@ -1,15 +1,13 @@
-/* =========================================================
-   PORTADA · EllaAlerta
-   Carruseles de index.html ("¿Cómo funciona?" y "Beneficios por perfil").
-   Marcado esperado:
-     [data-carrusel] > [data-carrusel-prev] + .carrusel-pista + [data-carrusel-next]
-========================================================= */
+// === PÁGINA: index.html ===
+// Carruseles de portada
 (function () {
   'use strict';
 
+  // Preferencia de movimiento
   var reducirMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var INTERVALO_MS = 5000;
 
+  // Iniciar carrusel
   function iniciarCarrusel(carrusel) {
     var pista = carrusel.querySelector('.carrusel-pista');
     var btnPrev = carrusel.querySelector('[data-carrusel-prev]');
@@ -21,12 +19,14 @@
     var temporizador = null;
     var pendiente = false;
 
+    // Ir a tarjeta
     function irA(indice) {
       activa = (indice + tarjetas.length) % tarjetas.length;
       var destino = pista.scrollLeft + tarjetas[activa].getBoundingClientRect().left - pista.getBoundingClientRect().left;
       pista.scrollTo({ left: destino, behavior: reducirMovimiento ? 'auto' : 'smooth' });
     }
 
+    // Avance automático
     function iniciarAuto() {
       if (reducirMovimiento || temporizador) return;
       temporizador = setInterval(function () { irA(activa + 1); }, INTERVALO_MS);
@@ -36,7 +36,7 @@
       temporizador = null;
     }
 
-    /* Mantiene "activa" sincronizada cuando la persona desliza con el dedo */
+    // Sincronizar tarjeta activa
     pista.addEventListener('scroll', function () {
       if (pendiente) return;
       pendiente = true;
@@ -52,10 +52,11 @@
       });
     });
 
+    // Botones anterior y siguiente
     btnPrev.addEventListener('click', function () { irA(activa - 1); });
     btnNext.addEventListener('click', function () { irA(activa + 1); });
 
-    /* Accesibilidad: el movimiento automático se detiene al interactuar */
+    // Pausar al interactuar
     carrusel.addEventListener('mouseenter', pausarAuto);
     carrusel.addEventListener('mouseleave', iniciarAuto);
     carrusel.addEventListener('focusin', pausarAuto);
@@ -64,5 +65,6 @@
     iniciarAuto();
   }
 
+  // Activar carruseles
   document.querySelectorAll('[data-carrusel]').forEach(iniciarCarrusel);
 })();

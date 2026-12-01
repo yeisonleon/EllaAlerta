@@ -5,13 +5,14 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>EllaAlerta - Historial de Reportes</title>
         <link rel="icon" href="../assets/img/logo.png">
+        <!-- Estilos del proyecto -->
         <link rel="stylesheet" href="../css/variables.css">
         <link rel="stylesheet" href="../css/global.css">
         <link rel="stylesheet" href="../css/especifico.css">
     </head>
     <body id="historial-reportes">
         <div class="entorno-estudiante">
-            <!-- MENÚ LATERAL -->
+            <!-- Menú lateral -->
             <div id="fondoMenu" class="fondo-menu"></div>
             <aside class="barra-lateral" id="barraLateral">
                 <div class="barra-lateral-superior">
@@ -71,8 +72,9 @@
                 </div>
             </aside>
 
-            <!-- ÁREA DE TRABAJO -->
+            <!-- Área de trabajo -->
             <main class="area-trabajo">
+                <!-- Barra superior móvil -->
                 <div class="barra-superior">
                     <button type="button" id="btnMenu" class="btn-menu" aria-label="Mostrar u ocultar menú">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line></svg>
@@ -80,6 +82,7 @@
                     <span class="barra-superior-marca">EllaAlerta</span>
                 </div>
 
+                <!-- Encabezado de página -->
                 <header class="pagina-encabezado">
                     <div>
                         <div class="pagina-antetitulo">Seguridad Patrimonial</div>
@@ -153,7 +156,7 @@
                 </section>
             </main>
         </div>
-        <!-- Modal para previsualización de PDF -->
+        <!-- Modal vista previa PDF -->
         <div id="modalVistaPDF" class="modal-fondo" role="dialog" aria-modal="true" aria-labelledby="tituloModalPDF">
             <div class="modal-caja modal-pdf">
                 <div class="modal-cabecera">
@@ -163,7 +166,7 @@
                     </button>
                 </div>
                 <div class="modal-cuerpo" style="padding: 0; height: 600px; display: flex; flex-direction: column;">
-                    <!-- El iframe donde cargaremos el blob URL del PDF -->
+                    <!-- Iframe del PDF -->
                     <iframe id="iframeVisorPDF" style="width: 100%; height: 100%; border: none; flex-grow: 1;"></iframe>
                 </div>
                 <div class="modal-pie">
@@ -176,7 +179,7 @@
             </div>
         </div>
 
-        <!-- Scripts CDN para Reconstrucción PDF -->
+        <!-- Scripts CDN para PDF -->
         <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.1/jspdf.plugin.autotable.min.js"></script>
         <script src="../js/app.js"></script>

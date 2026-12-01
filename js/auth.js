@@ -1,21 +1,16 @@
-/* =========================================================
-   AUTH · EllaAlerta  (simulación SOLO en el navegador)
-   - Usuarios demo y registro en localStorage; sesión en sessionStorage.
-   - Sirve para la demo del curso: NO ofrece seguridad real.
-   Se carga en index.html, login.html, registro.html y en las 22 páginas
-   internas (para el botón "Cerrar sesión").
-   Expone un único global: window.EllaAuth
-========================================================= */
+// === PÁGINAS: login.html, registro.html ===
+// Autenticación simulada
 (function () {
   'use strict';
 
   var K_USUARIOS = 'ea_usuarios';
   var K_SESION = 'ea_uid';
 
-  /* Las páginas internas viven en subcarpetas; las públicas, en la raíz */
+  // Rutas por carpeta
   var EN_SUBCARPETA = /\/(estudiante|seguridad|red-confianza)\//.test(location.pathname);
   var RAIZ = EN_SUBCARPETA ? '../' : '';
 
+  // Destinos por rol
   var DESTINO = {
     estudiante: 'estudiante/rutas.html',
     apoyo: 'red-confianza/centro-monitoreo.html',
@@ -23,15 +18,17 @@
   };
   var DESTINO_TRAS_REGISTRO = 'estudiante/entrenamiento.html';
 
+  // Usuarios demo
   var DEMO = {
     estudiante: { nombre: 'Daniela Mendoza', correo: 'u202512345@upc.edu.pe', clave: '12345678' },
     apoyo: { nombre: 'Rosa Quispe', correo: 'yeison.apoyo@gmail.com', clave: '12345678' },
     seguridad: { nombre: 'Seguridad Patrimonial San Miguel', correo: 'seguridad.sanmiguel@upc.edu.pe', clave: '12345678' }
   };
 
+  // Selector abreviado
   function $(sel, raiz) { return (raiz || document).querySelector(sel); }
 
-  /* ---------- Almacenamiento ---------- */
+  // Almacenamiento local
   function leerUsuarios() {
     try { return JSON.parse(localStorage.getItem(K_USUARIOS) || '[]'); } catch (e) { return []; }
   }
@@ -40,7 +37,7 @@
   }
   function idNuevo() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
-  /* ---------- Clave: SHA-256 (con respaldo si el contexto no es seguro) ---------- */
+  // Hash de clave
   async function hashClave(texto) {
     if (window.crypto && crypto.subtle) {
       var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texto));
@@ -51,6 +48,7 @@
     return 'djb2-' + (h >>> 0).toString(16);
   }
 
+  // Sembrar usuarios demo
   async function sembrar() {
     if (leerUsuarios().length) return;
     var lista = [];
@@ -64,7 +62,7 @@
     guardarUsuarios(lista);
   }
 
-  /* ---------- Sesión ---------- */
+  // Sesión de usuario
   function usuarioActual() {
     try {
       var id = sessionStorage.getItem(K_SESION);
@@ -80,6 +78,8 @@
     location.href = RAIZ + 'index.html';
   }
 
+  // === PÁGINA: login.html ===
+  // Validar inicio de sesión
   async function iniciarSesion(correo, clave) {
     await sembrar();
     var hash = await hashClave(clave);
@@ -87,7 +87,8 @@
     return leerUsuarios().filter(function (u) { return u.correo === c && u.clave === hash; })[0] || null;
   }
 
-  /* El registro es exclusivo para estudiantes (Word · Arquitectura Web) */
+  // === PÁGINA: registro.html ===
+  // Registro de estudiantes
   async function registrarEstudiante(datos) {
     await sembrar();
     var correo = datos.correo.trim().toLowerCase();
@@ -103,7 +104,8 @@
     return { usuario: usuario };
   }
 
-  /* ---------- Interfaz ---------- */
+  // === PÁGINAS: login.html, registro.html, seleccion-perfil.html ===
+  // Interfaz de usuario
   var tNotificacion = null;
   function notificar(mensaje) {
     var caja = $('#notificacionGlobal');
@@ -120,6 +122,8 @@
     p.classList.remove('oculto');
   }
 
+  // === PÁGINA: login.html ===
+  // Formulario de login
   function enlazarLogin() {
     var form = $('#formLogin');
     if (!form) return;
@@ -145,6 +149,8 @@
     });
   }
 
+  // === PÁGINA: registro.html ===
+  // Formulario de registro
   function enlazarRegistro() {
     var form = $('#formRegistro');
     if (!form) return;
@@ -156,10 +162,11 @@
     });
   }
 
-  /* ---------- Selección de Perfil ---------- */
+  // === PÁGINA: seleccion-perfil.html ===
+  // Selección de perfil
   function enlazarSeleccionPerfil() {
     var form = $('#formSeleccionPerfil');
-    if (!form) return; // Si no estamos en seleccion-perfil.html, no hace nada
+    if (!form) return;
 
     var tarjetas = document.querySelectorAll('.opcion-perfil-tarjeta');
     var btnContinuar = $('#btnContinuarRegistro');
@@ -201,6 +208,8 @@
     }
   }
 
+  // === PÁGINAS: login.html, registro.html ===
+  // Mostrar u ocultar clave
   function enlazarVerClave() {
     document.querySelectorAll('[data-ver-clave]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -214,6 +223,8 @@
     });
   }
 
+  // === PÁGINAS: ninguna de las que cargan auth.js (los botones están en las pantallas internas, que cierran sesión desde app.js) ===
+  // Botones cerrar sesión
   function enlazarCerrarSesion() {
     document.querySelectorAll('#btnCerrarSesion, .cuenta-cerrar-sesion').forEach(function (b) {
       b.addEventListener('click', cerrarSesion);
@@ -221,24 +232,9 @@
   }
 
 
-  //function iniciar() {
-    //var publica = document.body.classList.contains('pagina-publica');
-    /* Páginas públicas: si ya hay sesión, ir directo al panel del rol */
-    //if (publica) {
-      //var u = usuarioActual();
-      //if (u && DESTINO[u.rol]) { location.replace(RAIZ + DESTINO[u.rol]); return; }
-    //}
-    //enlazarLogin();
-    //enlazarRegistro();
-    //enlazarSeleccionPerfil();
-    //enlazarVerClave();
-    //enlazarCerrarSesion();
-  //}
+  // === PÁGINAS: index.html, login.html, registro.html, seleccion-perfil.html ===
   function iniciar() {
-    /* Las pantallas públicas (index, login, registro, selección de perfil) NO redirigen
-      aunque haya una sesión abierta: así el botón "Atrás" del navegador funciona.
-      La sesión solo se cierra con el botón "Cerrar sesión" (o al cerrar la pestaña,
-       porque vive en sessionStorage). */
+    // Iniciar enlaces
     enlazarLogin();
     enlazarRegistro();
     enlazarSeleccionPerfil();
@@ -246,6 +242,7 @@
     enlazarCerrarSesion();
   }
 
+  // API pública
   window.EllaAuth = { cerrarSesion: cerrarSesion, usuarioActual: usuarioActual, notificar: notificar };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);

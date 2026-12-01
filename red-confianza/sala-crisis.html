@@ -5,13 +5,14 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>EllaAlerta - Sala de Crisis</title>
         <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+        <!-- Estilos del proyecto -->
         <link rel="stylesheet" href="../css/variables.css">
         <link rel="stylesheet" href="../css/global.css">
         <link rel="stylesheet" href="../css/especifico.css">
     </head>
     <body>
         <div class="entorno-estudiante">
-            <!-- MENÚ LATERAL -->
+            <!-- Menú lateral -->
             <div id="fondoMenu" class="fondo-menu"></div>
             <aside class="barra-lateral" id="barraLateral">
                 <div class="barra-lateral-superior">
@@ -59,7 +60,9 @@
                 </div>
             </aside>
 
+            <!-- Área de trabajo -->
             <main class="area-trabajo">
+                <!-- Barra superior móvil -->
                 <div class="barra-superior">
                     <button type="button" id="btnMenu" class="btn-menu" aria-label="Mostrar menú" aria-controls="barraLateral" aria-expanded="false">
                         <svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line></svg>
@@ -67,6 +70,7 @@
                     <span class="barra-superior-marca">EllaAlerta</span>
                 </div>
 
+                <!-- Encabezado de página -->
                 <header class="pagina-encabezado">
                     <div>
                         <span class="pagina-antetitulo">Red de Apoyo</span>
@@ -81,9 +85,9 @@
                     </div>
                 </header>
 
-                <!-- Fila superior: Tarjetas de información y estado -->
+                <!-- Fila superior -->
                 <section class="cuadricula-2-col-igual fila-tarjetas-crisis">
-                    <!-- Columna 1: Alerta Recibida -->
+                    <!-- Alerta recibida -->
                     <div class="tarjeta-base tarjeta-altura-completa">
                         <div class="tarjeta-cabecera-bloque">
                             <h2 class="tarjeta-titulo">Alerta recibida</h2>
@@ -117,7 +121,7 @@
                         </div>
                     </div>
 
-                    <!-- Columna 2: Quién está respondiendo -->
+                    <!-- Quién responde -->
                     <div class="tarjeta-base tarjeta-panel tarjeta-altura-completa">
                         <div class="tarjeta-cabecera-bloque cabecera-fila panel-cabecera">
                             <h2 class="tarjeta-titulo">Quién está respondiendo</h2>
@@ -126,14 +130,14 @@
                         
                         <div class="respondientes-contenido lista-contactos-scroll">
                             <div class="acciones-inferiores-pila" id="lista-resp" aria-live="polite">
-                                <!-- Los contactos respondiendo se inyectarán por JS -->
+                                <!-- Respuestas generadas por JS -->
                             </div>
                             <p id="aviso-aut" hidden class="aviso-aut"></p>
                         </div>
                     </div>
                 </section>
 
-                <!-- Fila inferior: Mapa de ancho completo -->
+                <!-- Fila inferior mapa -->
                 <section class="tarjeta-base tarjeta-mapa-ancho-completo mt-5">
                     <div class="contenedor-mapa mapa-panel mapa-crisis-ancho">
                         <div id="mapa-sala-crisis" class="lienzo-mapa-crisis"></div>
@@ -141,6 +145,7 @@
                 </section>
             </main>
         </div>
+        <!-- Scripts de página -->
         <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
         <script src="../js/app.js"></script>
     </body>

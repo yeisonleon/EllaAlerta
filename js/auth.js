@@ -557,9 +557,63 @@
 
 
   // === PÁGINAS: index.html, login.html, registro.html, seleccion-perfil.html ===
+
+  // === VENTANA FLOTANTE: Ver credenciales de prueba en login.html ===
+  function enlazarCredencialesDemo() {
+    var btnAbrir = document.getElementById('btnCredencialesDemo');
+    var modal = document.getElementById('modalCredencialesDemo');
+    if (!btnAbrir || !modal) return;
+
+    var btnCerrar = document.getElementById('btnCerrarCredencialesDemo');
+    var btnAceptar = document.getElementById('btnAceptarCredencialesDemo');
+    var focoAnterior = null;
+
+    function abrirModalDemo() {
+      focoAnterior = document.activeElement;
+      modal.classList.add('abierto');
+      if (btnAceptar) btnAceptar.focus();
+    }
+
+    function cerrarModalDemo() {
+      modal.classList.remove('abierto');
+      if (focoAnterior && typeof focoAnterior.focus === 'function') focoAnterior.focus();
+    }
+
+    btnAbrir.addEventListener('click', abrirModalDemo);
+    if (btnCerrar) btnCerrar.addEventListener('click', cerrarModalDemo);
+    if (btnAceptar) btnAceptar.addEventListener('click', cerrarModalDemo);
+
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal) cerrarModalDemo();
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && modal.classList.contains('abierto')) cerrarModalDemo();
+    });
+
+    modal.querySelectorAll('.btn-usar-credencial').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var form = document.getElementById('formLogin');
+        var selPerfil = document.getElementById('perfilLogin');
+        if (selPerfil && btn.dataset.perfil) {
+          selPerfil.value = btn.dataset.perfil;
+          selPerfil.dispatchEvent(new Event('change'));
+        }
+        if (form) {
+          if (form.correo && btn.dataset.correo) form.correo.value = btn.dataset.correo;
+          if (form.clave && btn.dataset.clave) form.clave.value = btn.dataset.clave;
+        }
+        ocultarError();
+        cerrarModalDemo();
+        notificar('Credenciales cargadas para ' + (btn.dataset.perfil || 'la cuenta'));
+      });
+    });
+  }
+
   function iniciar() {
     // Iniciar enlaces
     enlazarLogin();
+    enlazarCredencialesDemo();
     enlazarRegistro();
     enlazarSeleccionPerfil();
     enlazarVerClave();

@@ -49,7 +49,7 @@
                                 <svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
                                 <span>Gestión de Invitaciones</span>
                             </span>
-                            <span class="nav-contador" id="insigniaInvitacionesLateral">2</span>
+                            <span class="nav-contador" id="insigniaInvitacionesLateral" hidden>0</span>
                         </a>
                         <a href="configuracion.html" class="nav-item">
                             <span class="enlace-nav-izquierda">
@@ -61,9 +61,9 @@
                 </div>
                 <div class="barra-lateral-pie">
                     <a href="mi-cuenta.html" class="usuario-perfil-enlace">
-                        <div class="usuario-avatar">RQ</div>
+                        <div class="usuario-avatar">—</div>
                         <div>
-                            <div class="usuario-nombre">Rosa Quispe</div>
+                            <div class="usuario-nombre">Cargando...</div>
                             <div class="usuario-campus">Red de Apoyo</div>
                         </div>
                     </a>
@@ -92,9 +92,9 @@
                         <p class="pagina-subtitulo">Coordina con los demás contactos desde un solo lugar.</p>
                     </div>
                     <div class="acciones-encabezado">
-                        <span class="encabezado-estado-pildora estado-alerta">
+                        <span class="encabezado-estado-pildora" id="pildoraEstadoCrisis">
                             <svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-                            <span>ALERTA ACTIVA · 22:50</span>
+                            <span>Verificando alertas...</span>
                         </span>
                     </div>
                 </header>
@@ -107,16 +107,16 @@
                             <h2 class="tarjeta-titulo">Alerta recibida</h2>
                         </div>
                         
-                        <div class="tarjeta-informativa-caja caja-emergencia">
-                            <span class="estado-etiqueta inminente">Peligro inminente</span>
-                            <h3 class="tarjeta-titulo emergencia-titulo">Camila R. pidió ayuda</h3>
-                            <p class="tarjeta-subtitulo emergencia-detalle">Acoso · Av. La Marina cdra. 28, cerca de la Puerta 2</p>
-                            <p class="tarjeta-subtitulo emergencia-coordenadas">Coordenadas: -12.0768, -77.0935 · Batería 68%</p>
+                        <div class="tarjeta-informativa-caja" id="cajaAlertaCrisis">
+                            <span class="estado-etiqueta">Estado de red</span>
+                            <h3 class="tarjeta-titulo emergencia-titulo" style="color: var(--color-titulo);">Verificando estado de emergencias...</h3>
+                            <p class="tarjeta-subtitulo emergencia-detalle" style="color: var(--color-texto-secundario);">Consultando alertas activas de tu red de confianza.</p>
+                            <p class="tarjeta-subtitulo emergencia-coordenadas" hidden></p>
                         </div>
 
-                        <div class="aviso-invitacion-caja">
+                        <div class="aviso-invitacion-caja" id="resumenPoliciaCrisis" hidden>
                             <strong class="resumen-titulo">Resumen para dictar a la Policía o Serenazgo</strong>
-                            Estudiante en peligro por acoso. Ubicación: Av. La Marina, cuadra 28, frente a la Puerta 2 de la UPC San Miguel. Hora: 22:50.
+                            <span id="textoResumenPoliciaCrisis"></span>
                         </div>
 
                         <div class="cuadricula-2-col-igual acciones-respuesta mt-auto">

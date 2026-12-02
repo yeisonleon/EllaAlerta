@@ -89,7 +89,7 @@
 
   const usarSupabase = () => !!(window.sb && window.EllaSupabase && window.EllaSupabase.configurado);
 
-  // Capa de datos asíncrona conectada a Supabase (con respaldo automático en modo demo local)
+  // Capa de datos asíncrona conectada a Supabase (aislada por usuario autenticado)
   const Repositorio = {
     async obtenerAlertasCampus(campus) {
       if (usarSupabase()) {
@@ -108,6 +108,7 @@
             estado: a.estado
           }));
         }
+        return [];
       }
       const base = ALERTAS_CAMPUS_BASE[campus] || ALERTAS_CAMPUS_BASE['san-miguel'];
       const atendidas = new Set(((await Almacen.leerAsync(CLAVES.segAtendidas, true)) || []).map(String));
@@ -126,7 +127,7 @@
             atendida_en: new Date().toISOString()
           })
           .eq('id', id);
-        if (!error) return true;
+        return !error;
       }
       const actuales = new Set(((await Almacen.leerAsync(CLAVES.segAtendidas, true)) || []).map(String));
       actuales.add(String(id));
@@ -139,7 +140,7 @@
           .from('casos_anonimizados')
           .select('*')
           .order('creado_en', { ascending: false });
-        if (!error && Array.isArray(data) && data.length) {
+        if (!error && Array.isArray(data)) {
           const casos = data.map((c) => ({
             id: c.codigo_caso,
             incidente: c.incidente,
@@ -152,12 +153,13 @@
           return {
             kpis: {
               total: String(casos.length),
-              zonaCritica: casos[0].ubicacion,
-              horaPico: '20:00 - 23:00'
+              zonaCritica: casos.length ? casos[0].ubicacion : 'Sin registros',
+              horaPico: casos.length ? '20:00 - 23:00' : '—'
             },
             casos
           };
         }
+        return { kpis: { total: '0', zonaCritica: 'Sin registros', horaPico: '—' }, casos: [] };
       }
       return {
         kpis: { ...ANALITICA_BASE.kpis },
@@ -181,13 +183,14 @@
             snapshot: r.snapshot
           }));
         }
+        return [];
       }
       const dinamicos = await Almacen.leerAsync(CLAVES.historialPdf);
       return Array.isArray(dinamicos) ? dinamicos : [];
     },
     async guardarHistorialPDF(registro) {
       if (usarSupabase()) {
-        await window.sb.from('reportes_pdf').insert({
+        const { data } = await window.sb.from('reportes_pdf').insert({
           generado_por: CTX.usuario ? CTX.usuario.id : null,
           campus: 'san-miguel',
           nombre: registro.nombre,
@@ -196,17 +199,18 @@
           filtro: registro.filtro,
           peso: registro.peso,
           snapshot: registro.snapshot
-        });
+        }).select().single();
+        if (data) registro.id = data.id;
+        return registro;
       }
       const lista = await this.obtenerHistorialPDF();
-      if (!usarSupabase()) {
-        lista.unshift(registro);
-        await Almacen.guardarAsync(CLAVES.historialPdf, lista);
-      }
+      lista.unshift(registro);
+      await Almacen.guardarAsync(CLAVES.historialPdf, lista);
       return registro;
     },
     async obtenerContactos() {
-      if (usarSupabase() && CTX.usuario) {
+      if (usarSupabase()) {
+        if (!CTX.usuario) return [];
         const { data, error } = await window.sb
           .from('contactos_confianza')
           .select('*')
@@ -222,12 +226,362 @@
             phone: c.canal_contacto || ''
           }));
         }
+        return [];
       }
       return cargarContactos();
     },
-    async guardarContactos(lista) {
+    async agregarContacto(contacto) {
+      if (usarSupabase() && CTX.usuario) {
+        const { data, error } = await window.sb
+          .from('contactos_confianza')
+          .insert({
+            estudiante_id: CTX.usuario.id,
+            nombre_contacto: contacto.name,
+            relacion: contacto.relacion || 'Familiar',
+            canal_contacto: contacto.phone,
+            nivel_permiso: contacto.permission,
+            estado: contacto.status || 'Pendiente'
+          })
+          .select()
+          .single();
+        if (!error && data) {
+          return {
+            id: data.id,
+            initial: (data.nombre_contacto[0] || '?').toUpperCase(),
+            name: data.nombre_contacto,
+            permission: data.nivel_permiso,
+            status: data.estado,
+            phone: data.canal_contacto || ''
+          };
+        }
+        return null;
+      }
+      const lista = cargarContactos();
+      lista.push(contacto);
       guardarContactos(lista);
-      return lista;
+      return contacto;
+    },
+    async actualizarContacto(id, cambios) {
+      if (usarSupabase() && CTX.usuario) {
+        const { error } = await window.sb
+          .from('contactos_confianza')
+          .update({
+            nombre_contacto: cambios.name,
+            nivel_permiso: cambios.permission,
+            estado: cambios.status
+          })
+          .eq('id', id)
+          .eq('estudiante_id', CTX.usuario.id);
+        return !error;
+      }
+      const lista = cargarContactos().map((c) => String(c.id) !== String(id) ? c : { ...c, ...cambios });
+      guardarContactos(lista);
+      return true;
+    },
+    async eliminarContacto(id) {
+      if (usarSupabase() && CTX.usuario) {
+        const { error } = await window.sb
+          .from('contactos_confianza')
+          .delete()
+          .eq('id', id)
+          .eq('estudiante_id', CTX.usuario.id);
+        return !error;
+      }
+      const lista = cargarContactos().filter((c) => String(c.id) !== String(id));
+      guardarContactos(lista);
+      return true;
+    },
+    async obtenerHistorialEstudiante() {
+      if (usarSupabase()) {
+        if (!CTX.usuario) return [];
+        const [resAlertas, resReportes] = await Promise.all([
+          window.sb.from('alertas_sos').select('*').eq('estudiante_id', CTX.usuario.id).order('creado_en', { ascending: false }),
+          window.sb.from('reportes_preventivos').select('*').eq('estudiante_id', CTX.usuario.id).order('creado_en', { ascending: false })
+        ]);
+        const items = [];
+        if (!resAlertas.error && Array.isArray(resAlertas.data)) {
+          resAlertas.data.forEach((a) => {
+            const est = a.estado === 'atendida' ? 'Finalizada' : (a.estado === 'cancelada' ? 'Cancelada' : 'Pendiente');
+            const f = new Date(a.creado_en);
+            const fechaStr = isNaN(f) ? '' : f.toLocaleDateString('es-PE', { day: '2-digit', month: 'short' }) + ' - ' + f.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hour12: false });
+            items.push({
+              id: a.id,
+              creado_en: a.creado_en,
+              tipo: 'alerta',
+              categoria: 'Alerta SOS',
+              titulo: `Alerta SOS / ${a.tipo}`,
+              lugar: a.direccion,
+              fecha: fechaStr,
+              estado: est,
+              insignia: est.toLowerCase()
+            });
+          });
+        }
+        if (!resReportes.error && Array.isArray(resReportes.data)) {
+          resReportes.data.forEach((r) => {
+            const est = r.estado || 'Registrada';
+            const f = new Date(r.creado_en);
+            const fechaStr = isNaN(f) ? '' : f.toLocaleDateString('es-PE', { day: '2-digit', month: 'short' }) + ' - ' + f.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hour12: false });
+            items.push({
+              id: r.id,
+              creado_en: r.creado_en,
+              tipo: 'reporte',
+              categoria: 'Reporte',
+              titulo: `Reporte / ${r.tipo}`,
+              lugar: r.ubicacion,
+              fecha: fechaStr,
+              estado: est,
+              insignia: est.toLowerCase().replace(/\s+/g, '-')
+            });
+          });
+        }
+        return items.sort((a, b) => new Date(b.creado_en || 0) - new Date(a.creado_en || 0));
+      }
+      return null;
+    },
+    async registrarAlertaSOS(payload) {
+      if (usarSupabase() && CTX.usuario) {
+        const { data, error } = await window.sb
+          .from('alertas_sos')
+          .insert({
+            estudiante_id: CTX.usuario.id,
+            campus: payload.campus || 'san-miguel',
+            tipo: payload.tipo,
+            direccion: payload.direccion || 'Campus UPC San Miguel',
+            lat: payload.lat || -12.0768,
+            lng: payload.lng || -77.0935,
+            bateria: payload.bateria || 85,
+            estado: 'pendiente'
+          })
+          .select()
+          .single();
+        return !error ? data : null;
+      }
+      return null;
+    },
+    async cancelarAlertaSOS(id) {
+      if (usarSupabase() && CTX.usuario && id) {
+        await window.sb
+          .from('alertas_sos')
+          .update({ estado: 'cancelada' })
+          .eq('id', id)
+          .eq('estudiante_id', CTX.usuario.id);
+      }
+    },
+    async crearReportePreventivo(payload) {
+      if (usarSupabase() && CTX.usuario) {
+        const { data, error } = await window.sb
+          .from('reportes_preventivos')
+          .insert({
+            estudiante_id: CTX.usuario.id,
+            campus: payload.campus || 'san-miguel',
+            tipo: payload.tipo,
+            ubicacion: payload.ubicacion,
+            detalles: payload.detalles || null,
+            lat: payload.lat || -12.0768,
+            lng: payload.lng || -77.0935,
+            es_anonimo: payload.es_anonimo !== false,
+            zona_riesgo: 'Zona Amarilla',
+            estado: 'Registrada'
+          })
+          .select()
+          .single();
+        return !error ? data : null;
+      }
+      return null;
+    },
+    async obtenerPersonasVinculadasApoyo() {
+      if (usarSupabase()) {
+        if (!CTX.usuario) return [];
+        const { data: vinculos, error } = await window.sb
+          .from('contactos_confianza')
+          .select('id, estudiante_id, apodo_estudiante, relacion, estado, creado_en, estudiante:perfiles!contactos_confianza_estudiante_id_fkey(id, nombre, telefono, sede)')
+          .eq('apoyo_id', CTX.usuario.id)
+          .eq('estado', 'Activo');
+        if (error || !Array.isArray(vinculos) || !vinculos.length) return [];
+
+        const estIds = vinculos.map((v) => v.estudiante_id);
+        const [resTray, resEv] = await Promise.all([
+          window.sb.from('trayectos').select('*').in('estudiante_id', estIds).order('iniciado_en', { ascending: false }),
+          window.sb.from('eventos_trayecto').select('*').in('estudiante_id', estIds).order('creado_en', { ascending: false })
+        ]);
+        const trayectos = (!resTray.error && Array.isArray(resTray.data)) ? resTray.data : [];
+        const eventos = (!resEv.error && Array.isArray(resEv.data)) ? resEv.data : [];
+
+        return vinculos.map((v) => {
+          const est = v.estudiante || {};
+          const nombre = v.apodo_estudiante || est.nombre || 'Estudiante';
+          const trayecto = trayectos.find((t) => t.estudiante_id === v.estudiante_id && (t.estado === 'en_trayecto' || t.estado === 'detenido'))
+            || trayectos.find((t) => t.estudiante_id === v.estudiante_id);
+          const evs = eventos.filter((e) => e.estudiante_id === v.estudiante_id).slice(0, 5);
+          const enTrayecto = trayecto && (trayecto.estado === 'en_trayecto' || trayecto.estado === 'detenido');
+
+          return {
+            id: v.estudiante_id,
+            nombre,
+            estado: enTrayecto ? 'trayecto' : 'casa',
+            destino: trayecto ? trayecto.destino_nombre : (est.sede || 'Sin trayecto activo'),
+            linea: enTrayecto ? `Hacia ${trayecto.destino_nombre}` : 'Sin trayectos activos',
+            bateria: trayecto ? trayecto.bateria : null,
+            eta: trayecto ? trayecto.eta : null,
+            telefono: est.telefono || null,
+            coords: trayecto && trayecto.actual_lat ? [trayecto.actual_lat, trayecto.actual_lng] : (trayecto ? [trayecto.origen_lat, trayecto.origen_lng] : null),
+            destinoCoords: trayecto && trayecto.destino_lat ? [trayecto.destino_lat, trayecto.destino_lng] : null,
+            ruta: Array.isArray(trayecto && trayecto.ruta_geojson) && trayecto.ruta_geojson.length > 1 ? trayecto.ruta_geojson : null,
+            aviso: trayecto && trayecto.aviso_actual
+              ? { tipo: trayecto.estado === 'detenido' ? 'detencion' : 'llegada', texto: trayecto.aviso_actual }
+              : { tipo: 'info', texto: `Vinculada${v.relacion ? ` · ${v.relacion}` : ''}` },
+            actividad: evs.length ? evs.map((ev) => ({
+              hora: new Date(ev.creado_en).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hour12: false }),
+              texto: ev.descripcion
+            })) : [{
+              hora: new Date(v.creado_en).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hour12: false }),
+              texto: `Vínculo activo con ${nombre}`
+            }]
+          };
+        });
+      }
+      return cargarPersonasVinculadas();
+    },
+    async obtenerInvitacionesApoyo() {
+      if (usarSupabase()) {
+        if (!CTX.usuario) return [];
+        const { data, error } = await window.sb
+          .from('contactos_confianza')
+          .select('id, estudiante_id, nombre_contacto, apodo_estudiante, relacion, estado, estudiante:perfiles!contactos_confianza_estudiante_id_fkey(nombre)')
+          .eq('apoyo_id', CTX.usuario.id)
+          .eq('estado', 'Pendiente');
+        if (!error && Array.isArray(data)) {
+          return data.map((inv) => ({
+            id: inv.id,
+            nombre: (inv.estudiante && inv.estudiante.nombre) || inv.apodo_estudiante || inv.nombre_contacto || 'Estudiante'
+          }));
+        }
+        return [];
+      }
+      return cargarInvitaciones();
+    },
+    async obtenerAvisosApoyo() {
+      if (usarSupabase()) {
+        if (!CTX.usuario) return [];
+        const { data: vinculos } = await window.sb
+          .from('contactos_confianza')
+          .select('estudiante_id')
+          .eq('apoyo_id', CTX.usuario.id)
+          .eq('estado', 'Activo');
+        const estIds = Array.isArray(vinculos) ? vinculos.map((v) => v.estudiante_id) : [];
+        if (!estIds.length) return [];
+        const { data, error } = await window.sb
+          .from('eventos_trayecto')
+          .select('*')
+          .in('estudiante_id', estIds)
+          .order('creado_en', { ascending: false })
+          .limit(30);
+        if (!error && Array.isArray(data)) {
+          return data.map((e) => ({
+            tipo: e.tipo || 'trayecto',
+            color: e.color || 'azul',
+            texto: e.descripcion,
+            hora: new Date(e.creado_en).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hour12: false })
+          }));
+        }
+        return [];
+      }
+      return AVISOS;
+    },
+    async obtenerCasosActivosApoyo() {
+      if (usarSupabase()) {
+        if (!CTX.usuario) return [];
+        const { data: vinculos } = await window.sb
+          .from('contactos_confianza')
+          .select('estudiante_id, estudiante:perfiles!contactos_confianza_estudiante_id_fkey(nombre)')
+          .eq('apoyo_id', CTX.usuario.id)
+          .eq('estado', 'Activo');
+        if (!Array.isArray(vinculos) || !vinculos.length) return [];
+        const mapaNombres = {};
+        vinculos.forEach((v) => { mapaNombres[v.estudiante_id] = (v.estudiante && v.estudiante.nombre) || 'Estudiante'; });
+        const estIds = Object.keys(mapaNombres);
+
+        const [resAlertas, resTray] = await Promise.all([
+          window.sb.from('alertas_sos').select('*').in('estudiante_id', estIds).eq('estado', 'pendiente').order('creado_en', { ascending: false }),
+          window.sb.from('trayectos').select('*').in('estudiante_id', estIds).in('estado', ['en_trayecto', 'detenido']).order('iniciado_en', { ascending: false })
+        ]);
+        const casos = [];
+        if (!resAlertas.error && Array.isArray(resAlertas.data)) {
+          resAlertas.data.forEach((a) => {
+            casos.push({
+              id: `alerta-${a.id}`,
+              nombre: mapaNombres[a.estudiante_id] || 'Estudiante',
+              distrito: a.campus || 'UPC',
+              ubicacion: a.direccion,
+              coords: [a.lat, a.lng],
+              estado: 'peligro',
+              etiqueta: `SOS · ${a.tipo}`,
+              bateria: a.bateria != null ? `${a.bateria}%` : '—',
+              hora: new Date(a.creado_en).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hour12: false })
+            });
+          });
+        }
+        if (!resTray.error && Array.isArray(resTray.data)) {
+          resTray.data.forEach((t) => {
+            casos.push({
+              id: `tray-${t.id}`,
+              nombre: mapaNombres[t.estudiante_id] || 'Estudiante',
+              distrito: t.campus || 'UPC',
+              ubicacion: `Hacia ${t.destino_nombre}`,
+              coords: [t.actual_lat || t.origen_lat, t.actual_lng || t.origen_lng],
+              estado: t.estado === 'detenido' ? 'peligro' : 'movimiento',
+              etiqueta: t.estado === 'detenido' ? 'Detención detectada' : 'Trayecto Activo',
+              bateria: t.bateria != null ? `${t.bateria}%` : '—',
+              hora: new Date(t.iniciado_en).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hour12: false })
+            });
+          });
+        }
+        return casos;
+      }
+      return null;
+    },
+    async obtenerAlertaActivaCrisis() {
+      if (usarSupabase()) {
+        if (!CTX.usuario) return null;
+        const { data: vinculos } = await window.sb
+          .from('contactos_confianza')
+          .select('estudiante_id, estudiante:perfiles!contactos_confianza_estudiante_id_fkey(nombre)')
+          .eq('apoyo_id', CTX.usuario.id)
+          .eq('estado', 'Activo');
+        if (!Array.isArray(vinculos) || !vinculos.length) return null;
+        const mapaNombres = {};
+        vinculos.forEach((v) => { mapaNombres[v.estudiante_id] = (v.estudiante && v.estudiante.nombre) || 'Estudiante'; });
+        const estIds = Object.keys(mapaNombres);
+
+        const { data: alertas } = await window.sb
+          .from('alertas_sos')
+          .select('*')
+          .in('estudiante_id', estIds)
+          .eq('estado', 'pendiente')
+          .order('creado_en', { ascending: false })
+          .limit(1);
+        if (!Array.isArray(alertas) || !alertas.length) return null;
+        const a = alertas[0];
+        const { data: resps } = await window.sb
+          .from('respuestas_crisis')
+          .select('*, contacto:perfiles!respuestas_crisis_contacto_id_fkey(nombre)')
+          .eq('alerta_id', a.id);
+        return {
+          alerta: {
+            id: a.id,
+            victima: mapaNombres[a.estudiante_id] || 'Estudiante',
+            lat: a.lat,
+            lng: a.lng,
+            tipo: a.tipo,
+            direccion: a.direccion,
+            hora: new Date(a.creado_en).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hour12: false }),
+            bateria: a.bateria != null ? `${a.bateria}%` : '—'
+          },
+          respuestas: Array.isArray(resps) ? resps : []
+        };
+      }
+      return 'demo';
     }
   };
 
@@ -529,14 +883,18 @@
 
   // === PÁGINAS: todas las de estudiante/ con menú lateral (todas excepto entrenamiento.html) ===
   // Insignia de contactos
-  function actualizarInsigniaContactos() {
+  async function actualizarInsigniaContactos() {
     const el = $('insigniaContactosLateral');
-    const g = Almacen.leer(CLAVES.contactos);
-    const activos = Array.isArray(g) ? g.filter((c) => c.status === 'Activo').length : 2;
+    const g = usarSupabase() ? await Repositorio.obtenerContactos() : Almacen.leer(CLAVES.contactos);
+    const activos = Array.isArray(g) ? g.filter((c) => c.status === 'Activo').length : 0;
     if (el) el.textContent = activos;
     if (CTX.pagina === 'rutas') {
       const pildora = qs('.encabezado-estado-pildora span:last-child');
-      if (pildora) pildora.textContent = `Red de Confianza activa (${activos} ${activos === 1 ? 'contacto' : 'contactos'})`;
+      if (pildora) {
+        pildora.textContent = activos > 0
+          ? `Red de Confianza activa (${activos} ${activos === 1 ? 'contacto' : 'contactos'})`
+          : 'Sin contactos activos en tu Red';
+      }
     }
   }
 
@@ -596,18 +954,58 @@
     const entrada = $('entradaCodigoInvitacion'), bloque = $('bloqueCodigoGenerado'), texto = $('codigoGenerado');
     if (!entrada || !bloque || !texto || !$('btnVincularCodigo') || !$('btnGenerarCodigo')) return;
 
-    const vincular = () => {
+    const vincular = async () => {
+      if (usarSupabase()) {
+        const codigo = normalizarCodigo(entrada.value);
+        if (!codigo) {
+          entrada.setAttribute('aria-invalid', 'true');
+          return mostrarToast('Escribe el código que recibiste.');
+        }
+        const { data, error } = await window.sb.rpc('canjear_codigo_vinculo', {
+          p_codigo: codigo,
+          p_apodo: null,
+          p_parentesco: 'Familiar'
+        });
+        if (error || (data && data.error)) {
+          entrada.setAttribute('aria-invalid', 'true');
+          return mostrarToast((data && data.error) || (error && error.message) || 'No se pudo vincular el código.');
+        }
+        entrada.removeAttribute('aria-invalid');
+        entrada.value = '';
+        cfg.alVincular({ nombre: data.nombre || 'Contacto', tel: data.tel || '' }, true);
+        return;
+      }
       const r = canjearCodigoVinculo(entrada.value, cfg.emisor);
       entrada.setAttribute('aria-invalid', String(!!r.error));
       if (r.error) return mostrarToast(r.error);
       entrada.value = '';
-      cfg.alVincular(r.registro);
+      cfg.alVincular(r.registro, false);
     };
     on(entrada, 'input', () => entrada.removeAttribute('aria-invalid'));
     on(entrada, 'keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); vincular(); } });
     on('btnVincularCodigo', 'click', vincular);
 
-    on('btnGenerarCodigo', 'click', () => {
+    on('btnGenerarCodigo', 'click', async () => {
+      if (usarSupabase() && CTX.usuario) {
+        let codigo;
+        let guardado = false;
+        for (let i = 0; i < 5 && !guardado; i++) {
+          codigo = 'EA-' + Array.from({ length: 6 }, () => ALFABETO_CODIGO[Math.floor(Math.random() * ALFABETO_CODIGO.length)]).join('');
+          const { error } = await window.sb.from('codigos_vinculacion').insert({
+            codigo,
+            emisor_id: CTX.usuario.id,
+            tipo_emisor: cfg.propietario,
+            nombre_emisor: cfg.nombre(),
+            telefono_emisor: cfg.tel ? cfg.tel() : ''
+          });
+          if (!error) guardado = true;
+        }
+        if (!guardado) return mostrarToast('No se pudo generar el código en este momento.');
+        texto.textContent = codigo;
+        bloque.hidden = false;
+        mostrarToast(`Código ${codigo} generado. Compártelo con quien quieras vincular.`);
+        return;
+      }
       const codigo = generarCodigoVinculo(cfg.propietario, cfg.nombre(), cfg.tel ? cfg.tel() : '');
       texto.textContent = codigo;
       bloque.hidden = false;
@@ -658,6 +1056,13 @@
           if (cancelar) cancelar.style.display = 'inline-flex';
           vibrar([200, 100, 200]);
           mostrarToast(`🚨 Alerta SOS (${emergencia}) enviada a Seguridad UPC y Red de Confianza`);
+          Repositorio.registrarAlertaSOS({
+            campus: 'san-miguel',
+            tipo: emergencia,
+            direccion: (CTX.usuario && CTX.usuario.datos && CTX.usuario.datos.sedeEstudiante) || 'UPC San Miguel',
+            lat: -12.0768,
+            lng: -77.0935
+          }).then((reg) => { if (reg) btn.dataset.alertaId = reg.id; });
         }
       }, 40);
     }
@@ -678,11 +1083,15 @@
     btn.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') soltar(); });
     btn.addEventListener('blur', soltar);
 
-    on(cancelar, 'click', () => {
+    on(cancelar, 'click', async () => {
       activada = false;
       btn.classList.remove('activada');
       pintar(0, TEXTO_REPOSO);
       cancelar.style.display = 'none';
+      if (btn.dataset.alertaId) {
+        await Repositorio.cancelarAlertaSOS(btn.dataset.alertaId);
+        delete btn.dataset.alertaId;
+      }
       mostrarToast('Alerta SOS cancelada');
     });
 
@@ -1030,9 +1439,17 @@
       cerrarModal('modalUbicacion');
       mostrarToast('Ubicación del reporte actualizada');
     });
-    on('formReporteRapido', 'submit', (e) => {
+    on('formReporteRapido', 'submit', async (e) => {
       e.preventDefault();
       const tipo = $('tipoIncidente'), detalles = $('detallesIncidente');
+      const textoUbic = $('textoUbicacionReporte');
+      await Repositorio.crearReportePreventivo({
+        campus: 'san-miguel',
+        tipo: tipo ? tipo.value : 'Incidente',
+        ubicacion: textoUbic ? textoUbic.textContent.trim() : 'Av. La Marina · UPC San Miguel',
+        detalles: detalles ? detalles.value.trim() : '',
+        es_anonimo: anonimo.checked
+      });
       mostrarToast(`Reporte "${tipo ? tipo.value : ''}" enviado en modo ${anonimo.checked ? 'anónimo' : 'identificado'}`);
       if (detalles) detalles.value = '';
     });
@@ -1040,22 +1457,28 @@
 
   // === PÁGINA: red-confianza.html ===
   // Mi red de confianza
-  function iniciarRedConfianza() {
+  async function iniciarRedConfianza() {
     const cont = $('contenedorContactos');
     if (!cont) return;
-    let contactos = cargarContactos(), editandoId = null;
+    let contactos = await Repositorio.obtenerContactos(), editandoId = null;
 
-    const actualizar = (lista, msg) => {
-      contactos = lista;
-      guardarContactos(contactos);
+    const recargar = async (msg) => {
+      contactos = await Repositorio.obtenerContactos();
+      await actualizarInsigniaContactos();
       pintar();
       if (msg) mostrarToast(msg);
     };
 
     function pintar() {
       const total = $('kpiContactosTotal'), activos = $('kpiContactosActivos');
+      const kpiPrimera = qs('.tarjeta-kpi-destacada .tarjeta-titulo');
+      const kpiPrimeraSub = qs('.tarjeta-kpi-destacada .tarjeta-informativa-texto');
       if (total) total.textContent = contactos.length;
       if (activos) activos.textContent = contactos.filter((c) => c.status === 'Activo').length;
+      const primero = contactos.find((c) => c.permission === 'Primera Respuesta') || contactos[0];
+      if (kpiPrimera) kpiPrimera.textContent = primero ? primero.name : 'Sin asignar';
+      if (kpiPrimeraSub) kpiPrimeraSub.textContent = primero ? 'Contacto prioritario asignado' : 'Agrega un contacto de confianza';
+
       cont.innerHTML = contactos.length ? contactos.map((c) => `
         <div class="contacto-confianza-fila">
           <div class="estudiante-info">
@@ -1078,14 +1501,15 @@
     }
 
     // Clics en contactos
-    cont.addEventListener('click', (e) => {
+    cont.addEventListener('click', async (e) => {
       const b = e.target.closest('button[data-id]');
       if (!b) return;
-      const id = Number(b.dataset.id);
+      const id = b.dataset.id;
       if (b.classList.contains('btn-eliminar')) {
-        actualizar(contactos.filter((c) => c.id !== id), 'Contacto eliminado de tu Red de Confianza');
+        await Repositorio.eliminarContacto(id);
+        await recargar('Contacto eliminado de tu Red de Confianza');
       } else {
-        const c = contactos.find((x) => x.id === id);
+        const c = contactos.find((x) => String(x.id) === String(id));
         if (!c) return;
         editandoId = id;
         const nombre = $('entradaNombreContacto'), permiso = $('entradaPermisoContacto'), estadoSel = $('entradaEstadoContacto');
@@ -1097,14 +1521,17 @@
     });
 
     on('btnCancelarContacto', 'click', () => cerrarModal('modalFormularioContacto'));
-    on('btnGuardarContacto', 'click', () => {
+    on('btnGuardarContacto', 'click', async () => {
       const nombre = ($('entradaNombreContacto').value || '').trim();
       if (!nombre) return mostrarToast('Escribe el nombre del contacto');
       cerrarModal('modalFormularioContacto');
-      actualizar(contactos.map((c) => c.id !== editandoId ? c : {
-        ...c, name: nombre, initial: nombre[0].toUpperCase(),
-        permission: $('entradaPermisoContacto').value, status: $('entradaEstadoContacto').value
-      }), 'Contacto actualizado');
+      await Repositorio.actualizarContacto(editandoId, {
+        name: nombre,
+        initial: nombre[0].toUpperCase(),
+        permission: $('entradaPermisoContacto').value,
+        status: $('entradaEstadoContacto').value
+      });
+      await recargar('Contacto actualizado');
     });
 
     pintar();
@@ -1119,13 +1546,15 @@
       propietario: 'estudiante',
       emisor: 'apoyo',
       nombre: () => (CTX.usuario && CTX.usuario.nombre) || (usuarioLateral && usuarioLateral.textContent.trim()) || 'Estudiante',
-      alVincular: (reg) => {
-        const lista = cargarContactos();
-        lista.push({
-          id: Date.now(), initial: (reg.nombre[0] || '?').toUpperCase(), name: `${reg.nombre} (Red de apoyo)`,
-          permission: 'Alertas + Trayectos', status: 'Activo', phone: reg.tel || 'Vinculada por código'
-        });
-        guardarContactos(lista);
+      alVincular: (reg, yaEnSupabase) => {
+        if (!yaEnSupabase) {
+          const lista = cargarContactos();
+          lista.push({
+            id: Date.now(), initial: (reg.nombre[0] || '?').toUpperCase(), name: `${reg.nombre} (Red de apoyo)`,
+            permission: 'Alertas + Trayectos', status: 'Activo', phone: reg.tel || 'Vinculada por código'
+          });
+          guardarContactos(lista);
+        }
         mostrarToast(`Te vinculaste con ${reg.nombre}. Ya es parte de tu red de confianza.`);
         setTimeout(() => { location.href = 'red-confianza.html'; }, 1100);
       }
@@ -1164,18 +1593,20 @@
       if (r) r.checked = true;
     }));
 
-    on('btnEnviarInvitacion', 'click', () => {
+    on('btnEnviarInvitacion', 'click', async () => {
       const nombre = nombreIn.value.trim(), telefono = canalIn ? canalIn.value.trim() : '';
       if (!nombre || !telefono) return mostrarToast('Completa los nombres y el celular o correo');
       const radio = qs('input[name="permLevel"]:checked');
       const primera = $('interruptorPrimeraRespuesta');
-      const lista = cargarContactos();
-      lista.push({
-        id: Date.now(), initial: nombre[0].toUpperCase(), name: `${nombre} (${relacion})`,
+      await Repositorio.agregarContacto({
+        id: Date.now(),
+        initial: nombre[0].toUpperCase(),
+        name: `${nombre} (${relacion})`,
+        relacion,
         permission: primera && primera.checked ? 'Primera Respuesta' : (radio ? radio.value : 'Alertas + Trayectos'),
-        status: 'Pendiente', phone: telefono
+        status: 'Pendiente',
+        phone: telefono
       });
-      guardarContactos(lista);
       mostrarToast(`Invitación enviada a ${nombre} (Estado: Pendiente)`);
       setTimeout(() => { location.href = 'red-confianza.html'; }, 1100);
     });
@@ -1183,13 +1614,14 @@
 
   // === PÁGINA: estudiante/historial.html ===
   // Historial del estudiante
-  function iniciarHistorialEstudiante() {
+  async function iniciarHistorialEstudiante() {
     const tbody = $('cuerpoTablaHistorial'), buscador = $('entradaBusquedaHistorial');
     if (!tbody || !buscador) return;
     const pestanas = qsa('[data-filter]');
     const reg = (id, tipo, categoria, titulo, lugar, fecha, estado) =>
       ({ id, tipo, categoria, titulo, lugar, fecha, estado, insignia: estado.toLowerCase() });
-    let registros = [
+    const reales = await Repositorio.obtenerHistorialEstudiante();
+    let registros = reales !== null ? reales : [
       reg(1, 'alerta', 'Alerta SOS', 'Alerta SOS / Acoso', 'Av. La Marina cdra. 28', '15 Nov - 23:00', 'Finalizada'),
       reg(2, 'alerta', 'Alerta SOS', 'Alerta SOS / Acoso', 'Puerta 2 UPC San Miguel', '01 Nov - 20:30', 'Cancelada'),
       reg(3, 'reporte', 'Reporte', 'Reporte / Poca iluminación', 'Paradero Escardó', '05 Dic - 18:00', 'Registrada'),
@@ -1209,16 +1641,21 @@
           <td>${esc(r.fecha)}</td>
           <td><span class="estado-etiqueta ${esc(r.insignia)}">${esc(r.estado)}</span></td>
           <td style="text-align:right;">
-            <button type="button" class="btn-secundario btn-eliminar btn-eliminar-fila" data-id="${esc(r.id)}">Eliminar</button>
+            <button type="button" class="btn-secundario btn-eliminar btn-eliminar-fila" data-id="${esc(r.id)}" data-tipo="${esc(r.tipo)}">Eliminar</button>
           </td>
         </tr>`).join('')
-        : '<tr><td colspan="6" style="text-align:center; padding:28px;">No se encontraron registros.</td></tr>';
+        : '<tr><td colspan="6" style="text-align:center; padding:28px;">Aún no tienes alertas ni reportes registrados.</td></tr>';
     }
 
-    tbody.addEventListener('click', (e) => {
+    tbody.addEventListener('click', async (e) => {
       const b = e.target.closest('.btn-eliminar-fila');
       if (!b) return;
-      registros = registros.filter((r) => r.id !== Number(b.dataset.id));
+      const id = b.dataset.id;
+      const tipo = b.dataset.tipo;
+      if (usarSupabase() && tipo === 'reporte') {
+        await window.sb.from('reportes_preventivos').delete().eq('id', id);
+      }
+      registros = registros.filter((r) => String(r.id) !== String(id));
       pintar();
       mostrarToast('Registro eliminado');
     });
@@ -1503,10 +1940,11 @@
 
   // === PÁGINAS: todas las de red-confianza/ con menú lateral ===
   // Insignia de invitaciones pendientes en el menú
-  function actualizarInsigniaInvitaciones() {
+  async function actualizarInsigniaInvitaciones() {
     const el = $('insigniaInvitacionesLateral');
     if (!el) return;
-    const n = cargarInvitaciones().length;
+    const lista = usarSupabase() ? await Repositorio.obtenerInvitacionesApoyo() : cargarInvitaciones();
+    const n = lista.length;
     el.textContent = n;
     el.hidden = n === 0;
   }
@@ -1636,7 +2074,7 @@
     return personas;
   }
 
-  function iniciarMonitoreoEnVivo() {
+  async function iniciarMonitoreoEnVivo() {
     const lista = $('listaPersonasVinculadas');
     if (!lista) return;
     const ui = {
@@ -1645,7 +2083,7 @@
       avisoIcono: $('detalleAvisoIcono'), avisoTexto: $('detalleAvisoTexto'),
       actividad: $('detalleActividad'), llamar: $('btnLlamarPersona'), textoLlamar: $('textoLlamarPersona')
     };
-    const personas = cargarPersonasVinculadas();
+    const personas = await Repositorio.obtenerPersonasVinculadasApoyo();
     const VISTA_LIMA = { coords: [-12.0800, -77.0300], zoom: 12 };
     const svg = (interior) => `<svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${interior}</svg>`;
     const ICONO_USUARIO = svg('<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle>');
@@ -1762,7 +2200,7 @@
 
   // === PÁGINA: centro-avisos.html ===
   // Centro de avisos
-  function iniciarCentroAvisos() {
+  async function iniciarCentroAvisos() {
     const pestanas = qsa('#pestanasAvisos [data-pestana]');
     const paneles = { casos: $('panel-casos'), historial: $('panel-historial') };
     let radar = null;
@@ -1782,6 +2220,9 @@
     }
     const pestanaDesdeHash = () => (location.hash === '#historial' ? 'historial' : 'casos');
 
+    const casosSupabase = await Repositorio.obtenerCasosActivosApoyo();
+    const avisosSupabase = await Repositorio.obtenerAvisosApoyo();
+
     // Radar de casos activos
     function iniciarRadarCasos() {
       const contenedorMapa = $('mapa-centro-avisos');
@@ -1795,8 +2236,8 @@
       const tarjetasDOM = {};
       const vistaLimaGeneral = { coords: [-12.0800, -77.0300], zoom: 12 };
 
-      // Casos activos
-      const casosActivos = [
+      // Casos activos (desde Supabase cuando está activo, o demo local)
+      const casosActivos = casosSupabase !== null ? casosSupabase : [
         { id: 'caso-1', nombre: 'Camila R.', distrito: 'San Miguel', ubicacion: 'Av. La Marina cdra. 28', coords: [-12.0768, -77.0935], estado: 'peligro', etiqueta: 'SOS Inminente', bateria: '68%', hora: '22:50' },
         { id: 'caso-2', nombre: 'Sofía T.', distrito: 'Surco', ubicacion: 'Av. Encalada cdra. 12', coords: [-12.1150, -76.9720], estado: 'movimiento', etiqueta: 'Trayecto Activo', bateria: '82%', hora: '22:45' },
         { id: 'caso-3', nombre: 'Luciana M.', distrito: 'Miraflores', ubicacion: 'Parque Kennedy', coords: [-12.1215, -77.0298], estado: 'peligro', etiqueta: 'Desvío de Ruta', bateria: '15%', hora: '22:55' },
@@ -1898,12 +2339,17 @@
 
     // Historial de avisos
     function iniciarHistorial() {
-      if (!$('lista-avisos')) return;
-      pintarAvisos('todos');
+      const listaEl = $('lista-avisos');
+      if (!listaEl) return;
+      const pintarListaAvisos = (filtro) => {
+        const items = avisosSupabase.filter((a) => !filtro || filtro === 'todos' || a.tipo === filtro);
+        listaEl.innerHTML = items.length ? items.map(filaAviso).join('') : '<p class="lugar-desc">No tienes avisos registrados todavía.</p>';
+      };
+      pintarListaAvisos('todos');
       const botones = qsa('#filtros-avisos [data-f]');
       botones.forEach((b) => b.addEventListener('click', () => {
         marcarFiltroActivo(botones, b);
-        pintarAvisos(b.dataset.f);
+        pintarListaAvisos(b.dataset.f);
       }));
     }
 
@@ -1919,7 +2365,7 @@
 
   // === PÁGINA: sala-crisis.html ===
   // Sala de crisis
-  function iniciarSalaCrisis() {
+  async function iniciarSalaCrisis() {
     const listaResp = $('lista-resp');
     const botones = qsa('.acciones-respuesta .btn-primario, .acciones-respuesta .btn-secundario');
     const llamadores = qsa('.btn-llamada');
@@ -1927,15 +2373,66 @@
     let mapaCrisis = null;
     let trazoRespuesta = null;
 
-    // Datos de emergencia
-    const emergencia = {
+    const crisisData = await Repositorio.obtenerAlertaActivaCrisis();
+
+    const pildoraCont = $('pildoraEstadoCrisis') || qs('.encabezado-estado-pildora');
+    const pildoraTexto = pildoraCont ? qs('span', pildoraCont) : null;
+    const cajaEmergencia = $('cajaAlertaCrisis') || qs('.caja-emergencia');
+    const resumenPolicia = $('resumenPoliciaCrisis') || qs('.aviso-invitacion-caja');
+
+    // Si estamos conectados a Supabase y no hay ninguna alerta SOS activa para este usuario de apoyo:
+    if (crisisData === null) {
+      if (pildoraCont) pildoraCont.classList.remove('estado-alerta');
+      if (pildoraTexto) pildoraTexto.textContent = 'SIN ALERTAS ACTIVAS';
+      if (cajaEmergencia) {
+        cajaEmergencia.classList.remove('caja-emergencia');
+        cajaEmergencia.innerHTML = `
+          <span class="estado-etiqueta finalizada">Todo en orden</span>
+          <h3 class="tarjeta-titulo emergencia-titulo" style="color: var(--color-titulo);">No hay alertas SOS activas en tu red</h3>
+          <p class="tarjeta-subtitulo emergencia-detalle" style="color: var(--color-texto-secundario);">Cuando alguna persona vinculada active una alerta SOS, aparecerá aquí en tiempo real.</p>
+        `;
+      }
+      if (resumenPolicia) resumenPolicia.hidden = true;
+      botones.forEach((b) => { b.disabled = true; });
+      if (listaResp) {
+        listaResp.innerHTML = '<p class="lugar-desc">Sin respuestas pendientes porque no hay emergencias activas.</p>';
+      }
+      if ($('mapa-sala-crisis')) {
+        mapaCrisis = crearMapa('mapa-sala-crisis', [-12.0768, -77.0935], 15);
+        setTimeout(() => refrescarMapa(mapaCrisis), 400);
+      }
+      return;
+    }
+
+    // Datos de emergencia (real desde Supabase o demo local)
+    const emergencia = crisisData !== 'demo' ? crisisData.alerta : {
         victima: "Camila R.",
         lat: -12.0768,
         lng: -77.0935,
         tipo: "Acoso",
+        direccion: "Av. La Marina cdra. 28, cerca de la Puerta 2",
         hora: "22:50",
         bateria: "68%"
     };
+
+    if (pildoraCont) pildoraCont.classList.add('estado-alerta');
+    if (pildoraTexto) pildoraTexto.textContent = `ALERTA ACTIVA · ${emergencia.hora}`;
+    if (cajaEmergencia) {
+      cajaEmergencia.classList.add('caja-emergencia');
+      cajaEmergencia.innerHTML = `
+        <span class="estado-etiqueta inminente">Peligro inminente</span>
+        <h3 class="tarjeta-titulo emergencia-titulo">${esc(emergencia.victima)} pidió ayuda</h3>
+        <p class="tarjeta-subtitulo emergencia-detalle">${esc(emergencia.tipo)} · ${esc(emergencia.direccion)}</p>
+        <p class="tarjeta-subtitulo emergencia-coordenadas">Coordenadas: ${esc(emergencia.lat)}, ${esc(emergencia.lng)} · Batería ${esc(emergencia.bateria)}</p>
+      `;
+    }
+    if (resumenPolicia) {
+      resumenPolicia.hidden = false;
+      const txtPol = $('textoResumenPoliciaCrisis');
+      if (txtPol) {
+        txtPol.textContent = `Estudiante (${emergencia.victima}) en peligro por ${emergencia.tipo.toLowerCase()}. Ubicación: ${emergencia.direccion}. Hora: ${emergencia.hora}.`;
+      }
+    }
 
     const unidadesApoyo = [
         { id: "Unidad Serenazgo 1", lat: -12.0740, lng: -77.0910, estado: "Disponible" },
@@ -2130,7 +2627,7 @@
 
   // === PÁGINA: gestion-invitaciones.html ===
   // Gestión de invitaciones y vinculación
-  function iniciarGestionInvitaciones() {
+  async function iniciarGestionInvitaciones() {
     const lista = $('listaInvitaciones');
     if (!lista) return;
     const ui = {
@@ -2142,12 +2639,14 @@
     const ICONO_USUARIO = '<svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>';
     const ICONO_FLECHA = '<svg class="icono invitacion-flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>';
 
-    let invitaciones = cargarInvitaciones();
+    let invitaciones = await Repositorio.obtenerInvitacionesApoyo();
     let activa = invitaciones.length ? invitaciones[0].id : null;
 
-    const guardarInvitaciones = () => {
-      Almacen.guardar(CLAVES.invitaciones, invitaciones);
-      actualizarInsigniaInvitaciones();
+    const guardarInvitaciones = async () => {
+      if (!usarSupabase()) {
+        Almacen.guardar(CLAVES.invitaciones, invitaciones);
+      }
+      await actualizarInsigniaInvitaciones();
     };
 
     // Lista de invitaciones (seleccionable)
@@ -2202,30 +2701,43 @@
 
     on(lista, 'click', (e) => {
       const b = e.target.closest('.invitacion-opcion');
-      if (b) seleccionar(Number(b.dataset.id));
+      if (b) seleccionar(b.dataset.id);
     });
 
-    on(ui.guardar, 'click', () => {
-      const inv = invitaciones.find((i) => i.id === activa);
+    on(ui.guardar, 'click', async () => {
+      const inv = invitaciones.find((i) => String(i.id) === String(activa));
       if (!inv) return mostrarToast('Selecciona una invitación primero.');
       const apodo = ui.apodo.value.trim();
       ui.apodo.setAttribute('aria-invalid', String(!apodo));
       if (!apodo) return mostrarToast('Escribe el apodo con el que verás a esta persona.');
-      const vinculos = Almacen.leer(CLAVES.vinculos);
-      Almacen.guardar(CLAVES.vinculos, (Array.isArray(vinculos) ? vinculos : []).concat([{
-        id: inv.id, nombre: inv.nombre, apodo, parentesco: ui.parentesco.value,
-        notificacionesCriticas: ui.criticas.checked, alertasSegundoPlano: ui.segundoPlano.checked,
-        vinculada: new Date().toISOString()
-      }]));
+      if (usarSupabase()) {
+        await window.sb.from('contactos_confianza').update({
+          apodo_estudiante: apodo,
+          relacion: ui.parentesco.value,
+          notificaciones_criticas: ui.criticas.checked,
+          alertas_segundo_plano: ui.segundoPlano.checked,
+          estado: 'Activo'
+        }).eq('id', inv.id);
+      } else {
+        const vinculos = Almacen.leer(CLAVES.vinculos);
+        Almacen.guardar(CLAVES.vinculos, (Array.isArray(vinculos) ? vinculos : []).concat([{
+          id: inv.id, nombre: inv.nombre, apodo, parentesco: ui.parentesco.value,
+          notificacionesCriticas: ui.criticas.checked, alertasSegundoPlano: ui.segundoPlano.checked,
+          vinculada: new Date().toISOString()
+        }]));
+      }
       mostrarToast(`Te vinculaste con ${inv.nombre}. Ahora recibirás sus alertas.`);
-      resolver(inv);
+      await resolver(inv);
     });
 
-    on(ui.rechazar, 'click', () => {
-      const inv = invitaciones.find((i) => i.id === activa);
+    on(ui.rechazar, 'click', async () => {
+      const inv = invitaciones.find((i) => String(i.id) === String(activa));
       if (!inv) return;
+      if (usarSupabase()) {
+        await window.sb.from('contactos_confianza').update({ estado: 'Rechazado' }).eq('id', inv.id);
+      }
       mostrarToast(`Rechazaste la invitación de ${inv.nombre}.`);
-      resolver(inv);
+      await resolver(inv);
     });
     on(ui.apodo, 'input', () => ui.apodo.removeAttribute('aria-invalid'));
 
@@ -2235,10 +2747,15 @@
       emisor: 'estudiante',
       nombre: () => perfilApoyo().nombre,
       tel: () => perfilApoyo().tel,
-      alVincular: (reg) => {
+      alVincular: async (reg, yaEnSupabase) => {
+        if (yaEnSupabase) {
+          mostrarToast(`Te vinculaste con ${reg.nombre}. Ya puedes ver sus trayectos en Monitoreo en Vivo.`);
+          await actualizarInsigniaInvitaciones();
+          return;
+        }
         const nueva = { id: Date.now(), nombre: reg.nombre };
         invitaciones = [nueva].concat(invitaciones);
-        guardarInvitaciones();
+        await guardarInvitaciones();
         seleccionar(nueva.id);
         mostrarToast(`Código válido: ${reg.nombre} te invita a su red.`);
       }
@@ -2774,7 +3291,7 @@
 
     // Cargar registros
     async function cargarRegistros() {
-        const registrosEjemplo = [
+        const registrosEjemplo = usarSupabase() ? [] : [
             { id: 'ej1', nombre: 'Reporte_incidencia.pdf', fechaCorta: '15 Nov 2026', mes: 'Noviembre', filtro: 'Últimos 7 días (Zona Roja)', peso: '1.2 MB', snapshot: null },
             { id: 'ej2', nombre: 'Reporte_semanal.pdf', fechaCorta: '08 Nov 2026', mes: 'Noviembre', filtro: 'Turno noche', peso: '980 KB', snapshot: null }
         ];
@@ -3142,7 +3659,7 @@
     ejecutar('menú', iniciarMenu);
     ejecutar('cerrar sesión', iniciarCerrarSesion);
     sincronizarMenuUsuario();
-    if (CTX.segmento === 'estudiante') actualizarInsigniaContactos();
+    if (CTX.segmento === 'estudiante') await actualizarInsigniaContactos();
 
     // Inicio por página
     const iniciarPagina = (PAGINAS[CTX.segmento] || {})[CTX.pagina];

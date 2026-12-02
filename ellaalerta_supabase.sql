@@ -1,10 +1,14 @@
+-- ============================================================================
 -- EllaAlerta — Esquema de Base de Datos, Triggers, RLS y Realtime para Supabase
-
+-- Compatible con PostgreSQL 15+ (Supabase)
+-- ============================================================================
 
 -- 0. Extensiones necesarias
 create extension if not exists "pgcrypto";
 
--- 1. TABLA DE PERFILES
+-- ============================================================================
+-- 1. TABLA DE PERFILES (vinculada 1:1 con auth.users)
+-- ============================================================================
 create table if not exists public.perfiles (
   id uuid primary key references auth.users(id) on delete cascade,
   nombre text not null,
@@ -12,7 +16,7 @@ create table if not exists public.perfiles (
   rol text not null check (rol in ('estudiante', 'apoyo', 'seguridad')),
   activo boolean not null default true,
   primer_ingreso boolean not null default false,
-  -- Campos específicos por rol
+  -- Campos específicos por rol (también sincronizados en datos JSONB)
   codigo_estudiante text,
   sede text default 'UPC San Miguel',
   telefono text,
@@ -28,7 +32,9 @@ create table if not exists public.perfiles (
 create index if not exists idx_perfiles_rol on public.perfiles(rol);
 create index if not exists idx_perfiles_correo on public.perfiles(correo);
 
+-- ============================================================================
 -- 2. CÓDIGOS DE VINCULACIÓN Y RED DE CONFIANZA
+-- ============================================================================
 create table if not exists public.codigos_vinculacion (
   id uuid primary key default gen_random_uuid(),
   codigo text not null unique check (codigo ~ '^EA-[A-Z0-9]{4,8}$'),
@@ -66,7 +72,9 @@ create table if not exists public.contactos_confianza (
 create index if not exists idx_contactos_estudiante on public.contactos_confianza(estudiante_id);
 create index if not exists idx_contactos_apoyo on public.contactos_confianza(apoyo_id);
 
+-- ============================================================================
 -- 3. TRAYECTOS ACOMPAÑADOS Y ACTIVIDAD EN TIEMPO REAL
+-- ============================================================================
 create table if not exists public.trayectos (
   id uuid primary key default gen_random_uuid(),
   estudiante_id uuid not null references public.perfiles(id) on delete cascade,
@@ -107,7 +115,9 @@ create table if not exists public.eventos_trayecto (
 
 create index if not exists idx_eventos_estudiante on public.eventos_trayecto(estudiante_id, creado_en desc);
 
+-- ============================================================================
 -- 4. ALERTAS SOS Y SALA DE CRISIS
+-- ============================================================================
 create table if not exists public.alertas_sos (
   id uuid primary key default gen_random_uuid(),
   estudiante_id uuid not null references public.perfiles(id) on delete cascade,
@@ -141,7 +151,9 @@ create table if not exists public.respuestas_crisis (
 
 create index if not exists idx_respuestas_alerta on public.respuestas_crisis(alerta_id);
 
+-- ============================================================================
 -- 5. REPORTES PREVENTIVOS, ANALÍTICA ANONIMIZADA Y ZONAS PERIMETRALES
+-- ============================================================================
 create table if not exists public.reportes_preventivos (
   id uuid primary key default gen_random_uuid(),
   estudiante_id uuid references public.perfiles(id) on delete set null,
@@ -161,6 +173,7 @@ create table if not exists public.reportes_preventivos (
 
 create index if not exists idx_reportes_campus on public.reportes_preventivos(campus, creado_en desc);
 
+-- Vista anonimizada para el panel de Analítica de Seguridad Patrimonial (sin estudiante_id)
 create or replace view public.casos_anonimizados as
 select
   id,
@@ -194,7 +207,9 @@ create table if not exists public.zonas_riesgo (
 
 create index if not exists idx_zonas_campus on public.zonas_riesgo(campus);
 
+-- ============================================================================
 -- 6. PREFERENCIAS POR USUARIO E HISTORIAL DE PDF EXPORTADOS
+-- ============================================================================
 create table if not exists public.preferencias_usuario (
   usuario_id uuid primary key references public.perfiles(id) on delete cascade,
   -- Estudiante
@@ -232,7 +247,10 @@ create table if not exists public.reportes_pdf (
 
 create index if not exists idx_reportes_pdf_creado on public.reportes_pdf(creado_en desc);
 
+-- ============================================================================
 -- 7. FUNCIONES Y TRIGGERS AUTOMÁTICOS
+-- ============================================================================
+
 -- 7.1 Actualización automática de actualizado_en
 create or replace function public.actualizar_timestamp()
 returns trigger
@@ -436,7 +454,9 @@ begin
 end;
 $$;
 
+-- ============================================================================
 -- 8. ROW LEVEL SECURITY (RLS) Y POLÍTICAS POR SEGMENTO
+-- ============================================================================
 alter table public.perfiles enable row level security;
 alter table public.codigos_vinculacion enable row level security;
 alter table public.contactos_confianza enable row level security;
@@ -602,7 +622,9 @@ create policy "pdf_seguridad_crud" on public.reportes_pdf
   using (public.mi_rol() = 'seguridad')
   with check (public.mi_rol() = 'seguridad');
 
+-- ============================================================================
 -- 9. HABILITAR SUPABASE REALTIME EN TABLAS CRÍTICAS
+-- ============================================================================
 do $$
 begin
   alter publication supabase_realtime add table public.alertas_sos;
@@ -614,7 +636,9 @@ exception
   when duplicate_object then null;
 end $$;
 
+-- ============================================================================
 -- 10. DATOS SEMILLA INICIALES (Zonas Perimetrales UPC San Miguel)
+-- ============================================================================
 insert into public.zonas_riesgo (campus, nombre, lat, lng, radio, nivel_riesgo, rango_fecha, franja_horaria, tipo_incidente, descripcion)
 values
   ('san-miguel', 'Av. La Marina - Cuadra 25', -12.0765, -77.0910, 120, 'alta', 'ultimo-dia', 'noche', 'robo', 'Reportes recurrentes de arrebatos a estudiantes en paradero.'),

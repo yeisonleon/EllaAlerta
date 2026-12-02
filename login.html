@@ -91,6 +91,60 @@
             </main>
         </div>
 
+        <!-- Botón flotante: Ver credenciales de prueba -->
+        <button type="button" id="btnCredencialesDemo" class="btn-flotante-credenciales" aria-haspopup="dialog" aria-controls="modalCredencialesDemo">
+            <svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>Ver credenciales de prueba</span>
+        </button>
+
+        <!-- Ventana flotante / modal de credenciales de prueba -->
+        <div id="modalCredencialesDemo" class="modal-fondo" role="dialog" aria-modal="true" aria-labelledby="tituloCredencialesDemo">
+            <div class="modal-dialogo modal-credenciales">
+                <div class="credenciales-cabecera">
+                    <div>
+                        <h2 id="tituloCredencialesDemo" class="modal-titulo">Credenciales de prueba</h2>
+                        <p class="modal-texto">Usa estas cuentas de demostración para probar cada segmento en la exposición.</p>
+                    </div>
+                    <button type="button" id="btnCerrarCredencialesDemo" class="btn-cerrar-credenciales" aria-label="Cerrar ventana de credenciales">
+                        <svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                </div>
+
+                <div class="credenciales-lista">
+                    <div class="credencial-item">
+                        <div class="credencial-info">
+                            <div class="credencial-rol">Estudiante UPC</div>
+                            <div class="credencial-dato"><strong>Correo:</strong> u202512345@upc.edu.pe</div>
+                            <div class="credencial-dato"><strong>Contraseña:</strong> Demo2026</div>
+                        </div>
+                        <button type="button" class="btn-secundario btn-compacto btn-usar-credencial" data-perfil="estudiante" data-correo="u202512345@upc.edu.pe" data-clave="Demo2026">Autocompletar</button>
+                    </div>
+
+                    <div class="credencial-item">
+                        <div class="credencial-info">
+                            <div class="credencial-rol">Red de apoyo</div>
+                            <div class="credencial-dato"><strong>Correo:</strong> rosa.apoyo@gmail.com</div>
+                            <div class="credencial-dato"><strong>Contraseña:</strong> Demo2026</div>
+                        </div>
+                        <button type="button" class="btn-secundario btn-compacto btn-usar-credencial" data-perfil="apoyo" data-correo="rosa.apoyo@gmail.com" data-clave="Demo2026">Autocompletar</button>
+                    </div>
+
+                    <div class="credencial-item">
+                        <div class="credencial-info">
+                            <div class="credencial-rol">Seguridad Patrimonial</div>
+                            <div class="credencial-dato"><strong>Correo:</strong> seguridad.sanmiguel@upc.edu.pe</div>
+                            <div class="credencial-dato"><strong>Contraseña:</strong> Demo2026</div>
+                        </div>
+                        <button type="button" class="btn-secundario btn-compacto btn-usar-credencial" data-perfil="seguridad" data-correo="seguridad.sanmiguel@upc.edu.pe" data-clave="Demo2026">Autocompletar</button>
+                    </div>
+                </div>
+
+                <div class="modal-pie">
+                    <button type="button" id="btnAceptarCredencialesDemo" class="btn-primario">Cerrar</button>
+                </div>
+            </div>
+        </div>
+
         <!-- Notificación toast -->
         <div id="notificacionGlobal" class="notificacion" role="status" aria-live="polite"></div>
         <!-- Scripts de página -->

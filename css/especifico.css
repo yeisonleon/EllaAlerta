@@ -2255,3 +2255,94 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
 @media (max-width: 900px) {
   .monitoreo-vivo-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* Ventana flotante de credenciales de prueba en login.html */
+.btn-flotante-credenciales {
+  position: fixed;
+  right: var(--espacio-5);
+  bottom: var(--espacio-5);
+  z-index: var(--z-panel-mapa);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  min-height: var(--zona-tactil-min);
+  padding: 12px 18px;
+  border: 1px solid var(--color-acento-1);
+  border-radius: var(--radio-pildora);
+  background-color: var(--color-blanco);
+  color: var(--color-primario);
+  font-size: var(--texto-ui);
+  font-weight: var(--peso-negrita);
+  box-shadow: var(--sombra-flotante);
+  transition: transform 0.15s ease, background-color 0.2s ease, color 0.2s ease;
+}
+.btn-flotante-credenciales:hover {
+  background-color: var(--color-acento-1);
+  transform: translateY(-2px);
+}
+.modal-credenciales {
+  max-width: 520px;
+}
+.credenciales-cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+}
+.btn-cerrar-credenciales {
+  width: var(--zona-tactil-min);
+  height: var(--zona-tactil-min);
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+  background-color: var(--color-fondo-claro);
+  color: var(--color-titulo);
+}
+.btn-cerrar-credenciales:hover {
+  background-color: var(--color-acento-1);
+}
+.credenciales-lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  margin-top: var(--espacio-2);
+}
+.credencial-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  flex-wrap: wrap;
+  padding: var(--espacio-3) var(--espacio-4);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+  background-color: var(--color-fondo-claro);
+}
+.credencial-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.credencial-rol {
+  font-size: var(--texto-ui);
+  font-weight: var(--peso-negrita);
+  color: var(--color-titulo);
+}
+.credencial-dato {
+  font-size: var(--texto-pequeno);
+  color: var(--color-texto-principal);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  .btn-flotante-credenciales {
+    right: var(--espacio-4);
+    bottom: var(--espacio-4);
+    padding: 10px 14px;
+    font-size: var(--texto-pequeno);
+  }
+}

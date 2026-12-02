@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>EllaAlerta - Configuración</title>
+        <link rel="icon" href="../assets/img/logo.png">
+        <!-- Estilos del proyecto -->
+        <link rel="stylesheet" href="../css/variables.css">
+        <link rel="stylesheet" href="../css/global.css">
+        <link rel="stylesheet" href="../css/especifico.css">
+    </head>
+    <body>
+        <div class="entorno-estudiante">
+            <!-- Menú lateral -->
+            <div id="fondoMenu" class="fondo-menu"></div>
+            <aside class="barra-lateral" id="barraLateral">
+                <div class="barra-lateral-superior">
+                    <div class="marca-encabezado">
+                        <div class="marca-titulo">
+                            <img class="marca-logo" src="../assets/img/logo.png" alt="Logo">
+                            <span>EllaAlerta</span>
+                        </div>
+                        <span class="marca-insignia">RED DE APOYO</span>
+                    </div>
+
+                    <nav class="barra-lateral-nav" aria-label="Navegación principal">
+                        <a href="monitoreo-en-vivo.html" class="nav-item">
+                            <span class="enlace-nav-izquierda">
+                                <svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
+                                <span>Monitoreo en Vivo</span>
+                            </span>
+                        </a>
+                        <a href="sala-crisis.html" class="nav-item">
+                            <span class="enlace-nav-izquierda">
+                                <svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                                <span>Sala de Crisis</span>
+                            </span>
+                        </a>
+                        <a href="centro-avisos.html" class="nav-item">
+                            <span class="enlace-nav-izquierda">
+                                <svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                                <span>Centro de Avisos</span>
+                            </span>
+                        </a>
+                        <a href="gestion-invitaciones.html" class="nav-item">
+                            <span class="enlace-nav-izquierda">
+                                <svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                                <span>Gestión de Invitaciones</span>
+                            </span>
+                            <span class="nav-contador" id="insigniaInvitacionesLateral">2</span>
+                        </a>
+                        <a href="configuracion.html" class="nav-item activo">
+                            <span class="enlace-nav-izquierda">
+                                <svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                                <span>Configuración</span>
+                            </span>
+                        </a>
+                    </nav>
+                </div>
+                <div class="barra-lateral-pie">
+                    <a href="mi-cuenta.html" class="usuario-perfil-enlace">
+                        <div class="usuario-avatar">RQ</div>
+                        <div>
+                            <div class="usuario-nombre">Rosa Quispe</div>
+                            <div class="usuario-campus">Red de Apoyo</div>
+                        </div>
+                    </a>
+                    <button type="button" id="btnCerrarSesion" class="btn-cerrar-sesion">
+                        <svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                        <span>Cerrar sesión</span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Área de trabajo -->
+            <main class="area-trabajo">
+                <!-- Barra superior móvil -->
+                <div class="barra-superior">
+                    <button type="button" id="btnMenu" class="btn-menu" aria-label="Mostrar menú" aria-controls="barraLateral" aria-expanded="false">
+                        <svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line></svg>
+                    </button>
+                    <span class="barra-superior-marca">EllaAlerta</span>
+                </div>
+
+                <!-- Encabezado de página -->
+                <header class="pagina-encabezado">
+                    <div>
+                        <span class="pagina-antetitulo">Red de Apoyo</span>
+                        <h1 class="pagina-titulo">Configuración</h1>
+                        <p class="pagina-subtitulo">Elige cómo y cuándo recibir las alertas de tu red y administra tu perfil de contacto de apoyo.</p>
+                    </div>
+                </header>
+
+                <!-- Preferencias de alertas -->
+                <section class="tarjeta-base">
+                    <div class="tarjeta-cabecera-bloque">
+                        <h2 class="tarjeta-titulo">Preferencias de alertas</h2>
+                        <p class="tarjeta-subtitulo">Qué avisos quieres recibir de las personas que acompañas</p>
+                    </div>
+                    <div class="lista-opciones-config">
+                        <article class="fila-configuracion">
+                            <div class="info-configuracion">
+                                <div class="caja-icono">
+                                    <svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 22 12 12 22 2 12 12 2"></polygon><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                                </div>
+                                <h3>Notificaciones críticas de alerta SOS</h3>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="interruptorCriticas" aria-label="Notificaciones críticas de alerta SOS" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </article>
+                        <article class="fila-configuracion">
+                            <div class="info-configuracion">
+                                <div class="caja-icono">
+                                    <svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                                </div>
+                                <h3>Alertas en segundo plano</h3>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="interruptorSegundoPlano" aria-label="Alertas en segundo plano" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </article>
+                        <article class="fila-configuracion">
+                            <div class="info-configuracion">
+                                <div class="caja-icono">
+                                    <svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
+                                </div>
+                                <h3>Avisos de inicio y llegada de trayecto</h3>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="interruptorAvisosTrayecto" aria-label="Avisos de inicio y llegada de trayecto" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </article>
+                        <article class="fila-configuracion">
+                            <div class="info-configuracion">
+                                <div class="caja-icono">
+                                    <svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                                </div>
+                                <h3>Avisos de detención o desvío de ruta</h3>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="interruptorAvisosDesvio" aria-label="Avisos de detención o desvío de ruta" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </article>
+                    </div>
+                </section>
+
+                <!-- Preferencias de notificación -->
+                <section class="tarjeta-base">
+                    <div class="tarjeta-cabecera-bloque">
+                        <h2 class="tarjeta-titulo">Notificaciones</h2>
+                        <p class="tarjeta-subtitulo">Cómo te avisamos cuando hay una alerta</p>
+                    </div>
+                    <div class="lista-opciones-config">
+                        <article class="fila-configuracion">
+                            <div class="info-configuracion">
+                                <div class="caja-icono">
+                                    <svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+                                </div>
+                                <h3>Sonido de alerta</h3>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="interruptorSonidoApoyo" aria-label="Sonido de alerta" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </article>
+                        <article class="fila-configuracion">
+                            <div class="info-configuracion">
+                                <div class="caja-icono">
+                                    <svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2" ry="2"></rect><path d="M3 8v8"></path><path d="M21 8v8"></path></svg>
+                                </div>
+                                <h3>Vibración al recibir una alerta</h3>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="interruptorVibracionApoyo" aria-label="Vibración al recibir una alerta" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </article>
+                    </div>
+                    <div class="grupo-formulario">
+                        <label class="etiqueta-formulario" for="selectCanalAlertas">Canal preferido para alertas críticas</label>
+                        <select id="selectCanalAlertas" class="control-formulario">
+                            <option value="app" selected>Notificación en la app</option>
+                            <option value="sms">Mensaje de texto (SMS)</option>
+                            <option value="llamada">Llamada telefónica</option>
+                        </select>
+                    </div>
+                </section>
+            </main>
+        </div>
+        <!-- Scripts de página -->
+        <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+        <script src="../js/supabase-client.js"></script>
+        <script src="../js/app.js"></script>
+    </body>
+</html>

@@ -36,13 +36,29 @@
                         <a class="auth-pestana activo" href="login.html" aria-current="page">Iniciar sesión</a>
                         <a class="auth-pestana" href="seleccion-perfil.html">Crear cuenta</a>
                     </nav>
+                    <!-- Aviso: correo verificado (llegada desde el enlace del correo) -->
+                    <div id="avisoVerificado" class="auth-aviso auth-aviso-exito oculto" role="status">
+                        <strong>¡Correo verificado!</strong>
+                        <p>Tu cuenta está activa. Selecciona tu perfil e inicia sesión.</p>
+                    </div>
                     <!-- Formulario de login -->
                     <form id="formLogin" class="tarjeta-base auth-tarjeta">
+                        <!-- Perfil de acceso -->
+                        <div class="grupo-formulario">
+                            <label class="etiqueta-formulario" for="perfilLogin">Ingresar como</label>
+                            <select class="control-formulario" id="perfilLogin" name="perfil" required>
+                                <option value="" disabled selected>Selecciona tu perfil…</option>
+                                <option value="estudiante">Estudiante</option>
+                                <option value="apoyo">Red de apoyo</option>
+                                <option value="seguridad">Seguridad Patrimonial</option>
+                            </select>
+                        </div>
+
                         <div class="grupo-formulario">
                             <label class="etiqueta-formulario" for="loginCorreo">Correo electrónico</label>
                             <div class="auth-campo">
                                 <svg class="icono icono-campo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22 6 12 13 2 6"/></svg>
-                                <input class="control-formulario" type="email" id="loginCorreo" name="correo" required autocomplete="username" placeholder="u2025xxxxx@upc.edu.pe">
+                                <input class="control-formulario" type="email" id="loginCorreo" name="correo" required autocomplete="username" placeholder="tucorreo@ejemplo.com">
                             </div>
                         </div>
 
@@ -56,14 +72,15 @@
                             <button type="button" id="btnOlvideClave" class="auth-enlace">¿Olvidaste tu contraseña?</button>
                         </div>
 
-                        <div class="grupo-formulario">
-                            <label class="etiqueta-formulario" for="perfilDemo">Perfil de acceso rápido (demo)</label>
-                            <select class="control-formulario" id="perfilDemo">
-                                <option value="">Selecciona un perfil…</option>
-                                <option value="estudiante">Estudiante</option>
-                                <option value="apoyo">Red de apoyo</option>
-                                <option value="seguridad">Seguridad Patrimonial</option>
-                            </select>
+                        <!-- Aviso: cuenta pendiente de verificación -->
+                        <div id="avisoVerificacion" class="auth-aviso auth-aviso-alerta oculto" role="alert">
+                            <strong>Verifica tu correo para poder ingresar</strong>
+                            <p>Te enviamos un enlace de verificación cuando creaste tu cuenta. Ábrelo y vuelve a iniciar sesión.</p>
+                            <div class="auth-aviso-acciones">
+                                <button type="button" id="btnReenviarLogin" class="auth-enlace auth-enlace-inline">Reenviar correo de verificación</button>
+                                <!-- Solo modo demo: simula el clic en el enlace del correo -->
+                                <button type="button" id="btnSimularLogin" class="auth-enlace auth-enlace-inline oculto">Simular verificación (demo)</button>
+                            </div>
                         </div>
 
                         <p id="authError" class="auth-error oculto" role="alert"></p>
@@ -77,6 +94,8 @@
         <!-- Notificación toast -->
         <div id="notificacionGlobal" class="notificacion" role="status" aria-live="polite"></div>
         <!-- Scripts de página -->
+        <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+        <script src="js/supabase-client.js"></script>
         <script src="js/auth.js"></script>
     </body>
 </html>

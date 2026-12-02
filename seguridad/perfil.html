@@ -90,7 +90,7 @@
                         <p class="pagina-subtitulo">Datos personales, credenciales y horario de guardia asignado • UPC San Miguel</p>
                     </div>
                     <div class="acciones-encabezado">
-                        <button type="button" class="btn-primario">
+                        <button type="button" id="btnGuardarPerfilSeguridad" class="btn-primario">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
                             <span>Guardar cambios</span>
                         </button>
@@ -99,11 +99,11 @@
 
                 <section class="cuadricula-2-col-dividida">
                     <aside class="tarjeta-base perfil-resumen-tarjeta">
-                        <div class="perfil-avatar-circulo">CM</div>
-                        <h3 class="perfil-nombre-titulo mb-1">Carlos Mendoza</h3>
+                        <div class="perfil-avatar-circulo" id="segAvatar">CM</div>
+                        <h3 class="perfil-nombre-titulo mb-1" id="segNombreLado">Carlos Mendoza</h3>
                         <span class="perfil-insignia-estado">Agente de Seguridad • En turno</span>
-                        <p class="perfil-codigo-texto perfil-codigo-agente">ID: SEG-204</p>
-                        <button type="button" class="btn-secundario completo mt-4 mb-4">
+                        <p class="perfil-codigo-texto perfil-codigo-agente" id="segCodigo">ID: SEG-204</p>
+                        <button type="button" id="btnCambiarFotoSeguridad" class="btn-secundario completo mt-4 mb-4">
                             <svg class="icono icono-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
                             Cambiar foto de perfil
                         </button>
@@ -123,21 +123,21 @@
                             </header>
                             
                             <div class="cuadricula-2-col-igual">
-                                <div class="perfil-dato-caja">
-                                    <span class="perfil-dato-etiqueta">Nombre completo</span>
-                                    <div class="perfil-dato-valor">Carlos Alberto Mendoza Ríos</div>
+                                <div class="grupo-formulario">
+                                    <label class="etiqueta-formulario" for="segNombre">Nombre completo</label>
+                                    <input id="segNombre" type="text" class="control-formulario" value="Carlos Alberto Mendoza Ríos">
                                 </div>
-                                <div class="perfil-dato-caja">
-                                    <span class="perfil-dato-etiqueta">Correo corporativo</span>
-                                    <div class="perfil-dato-valor">cmendoza@seguridad-upc.edu.pe</div>
+                                <div class="grupo-formulario">
+                                    <label class="etiqueta-formulario" for="segCorreo">Correo corporativo</label>
+                                    <input id="segCorreo" type="email" class="control-formulario" value="cmendoza@seguridad-upc.edu.pe">
                                 </div>
-                                <div class="perfil-dato-caja">
-                                    <span class="perfil-dato-etiqueta">Teléfono de contacto</span>
-                                    <div class="perfil-dato-valor">+51 987 654 321</div>
+                                <div class="grupo-formulario">
+                                    <label class="etiqueta-formulario" for="segTelefono">Teléfono de contacto</label>
+                                    <input id="segTelefono" type="tel" class="control-formulario" value="+51 987 654 321">
                                 </div>
                                 <div class="perfil-dato-caja perfil-dato-caja-suave">
                                     <span class="perfil-dato-etiqueta">Sede asignada (Solo lectura)</span>
-                                    <div class="perfil-dato-valor">Campus UPC San Miguel • Puerta 2</div>
+                                    <div class="perfil-dato-valor" id="segSede">Campus UPC San Miguel • Puerta 2</div>
                                 </div>
                             </div>
                         </section>
@@ -157,7 +157,7 @@
                                 </div>
                                 <div class="perfil-dato-caja perfil-dato-caja-suave">
                                     <span class="perfil-dato-etiqueta">Turno:</span>
-                                    <div class="perfil-dato-valor perfil-dato-valor-menor">Noche (19:00 - 07:00)</div>
+                                    <div class="perfil-dato-valor perfil-dato-valor-menor" id="segTurno">Noche (19:00 - 07:00)</div>
                                 </div>
                                 <div class="perfil-dato-caja perfil-dato-caja-suave">
                                     <span class="perfil-dato-etiqueta">Puesto:</span>
@@ -176,7 +176,7 @@
                             
                             <div class="perfil-acciones-fila cuenta-seguridad-fila">
                                 <span class="cuenta-seguridad-texto">Contraseña de acceso • Actualizada hace 30 días</span>
-                                <button type="button" class="btn-secundario">Cambiar contraseña</button>
+                                <button type="button" id="btnCambiarClaveSeguridad" class="btn-secundario">Cambiar contraseña</button>
                             </div>
                         </section>
                     </div>
@@ -184,6 +184,8 @@
             </main>
         </div>
         <!-- Scripts de página -->
+        <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+        <script src="../js/supabase-client.js"></script>
         <script src="../js/app.js"></script>
     </body>
 </html>

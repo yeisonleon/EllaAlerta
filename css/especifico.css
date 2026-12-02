@@ -390,6 +390,137 @@ body.pagina-publica .tarjeta-base :focus-visible{
   text-underline-offset: 3px;
 }
 
+/* === PÁGINAS: login.html, registro.html === */
+/* Avisos de verificación de correo */
+.auth-aviso{
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  padding: var(--espacio-4);
+  margin-bottom: var(--espacio-4);
+  border: 1px solid transparent;
+  border-radius: var(--radio-md);
+  font-size: var(--texto-ui);
+}
+.auth-tarjeta .auth-aviso{
+  margin-bottom: 0;
+}
+/* Nota informativa dentro de la tarjeta (el texto de la página pública es blanco) */
+.auth-tarjeta .aviso-invitacion-caja{
+  color: var(--color-texto-principal);
+}
+.auth-aviso-exito{
+  background-color: var(--color-exito-fondo);
+  border-color: var(--color-alerta-verde);
+  color: var(--color-exito-texto);
+}
+.auth-aviso-alerta{
+  background-color: var(--color-aviso-fondo);
+  border-color: var(--color-alerta-amarilla);
+  color: var(--color-aviso-texto);
+}
+.auth-aviso-acciones{
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-3);
+}
+.auth-enlace-inline{
+  align-self: auto;
+  color: inherit;
+  font-weight: var(--peso-negrita);
+}
+
+/* === PÁGINA: registro.html === */
+/* Selector de perfil y campos según rol */
+.auth-rol-grupo{
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.auth-selector-rol{
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espacio-2);
+}
+.auth-rol-opcion{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--zona-tactil-min);
+  padding: var(--espacio-2) var(--espacio-3);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+  background-color: var(--color-superficie);
+  color: var(--color-titulo);
+  font-size: var(--texto-ui);
+  font-weight: var(--peso-negrita);
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.auth-rol-opcion:hover{
+  border-color: var(--color-acento-3);
+}
+.auth-rol-opcion.seleccionada{
+  background-color: var(--color-primario);
+  border-color: var(--color-primario);
+  color: var(--color-blanco);
+}
+.auth-rol-opcion:focus-within{
+  outline: 3px solid var(--color-foco);
+  outline-offset: 2px;
+}
+.auth-campos-rol{
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+}
+
+/* === PÁGINA: registro.html === */
+/* Vista "Revisa tu correo" */
+.auth-verificacion{
+  align-items: center;
+  color: var(--color-texto-principal);
+  text-align: center;
+}
+.auth-verificacion-icono{
+  display: inline-flex;
+  padding: var(--espacio-4);
+  border-radius: var(--radio-circulo);
+  background-color: var(--color-fondo-claro);
+  color: var(--color-primario);
+}
+.auth-verificacion-icono .icono{
+  width: 32px;
+  height: 32px;
+}
+.auth-verificacion .tarjeta-titulo:focus{
+  outline: none;
+}
+.auth-verificacion strong{
+  overflow-wrap: anywhere;
+}
+.auth-verificacion-acciones{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-3);
+  width: 100%;
+}
+.auth-verificacion .auth-aviso{
+  width: 100%;
+  text-align: left;
+}
+@media (max-width: 480px){
+  .auth-selector-rol{
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* === PÁGINA: seleccion-perfil.html === */
 /* Selección de perfil */
 .seleccion-titulo{
@@ -1347,7 +1478,7 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
 
 /* C. Red de apoyo */
 
-/* === PÁGINAS: centro-monitoreo.html, sala-crisis.html === */
+/* === PÁGINAS: centro-avisos.html, sala-crisis.html === */
 /* Piezas compartidas apoyo */
 .sin-margen-sup { margin-top: 0; }
 
@@ -1364,7 +1495,7 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
   border-top: 1px solid var(--color-borde-suave);
 }
 
-/* === PÁGINA: centro-monitoreo.html === */
+/* === PÁGINA: centro-avisos.html === */
 /* Centro de monitoreo */
 
 /* Estructura maestro-detalle */
@@ -1516,7 +1647,7 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
     }
 }
 
-/* === PÁGINA: historial-avisos.html === */
+/* === PÁGINA: centro-avisos.html === */
 /* Historial de avisos */
 .filtros-barra {
   display: flex;
@@ -1532,8 +1663,40 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
 .usuario-perfil-enlace.cuenta-activa { background-color: var(--color-velo-sobre-primario); }
 .cuenta-nombre { margin-top: var(--espacio-4); margin-bottom: var(--espacio-2); }
 .cuenta-insignia { margin-bottom: var(--espacio-4); }
-.cuenta-cerrar-sesion { margin-top: var(--espacio-6); }
 .cuenta-columna { gap: var(--espacio-5); }
+/* Dos columnas del mismo alto: la última tarjeta de cada columna absorbe la diferencia */
+.cuenta-cuadricula { align-items: stretch; }
+.cuenta-tarjeta-estira { flex: 1 1 auto; }
+
+/* === PÁGINA: gestion-invitaciones.html === */
+/* Gestión de invitaciones y vinculación
+   (los bloques de código usan .columna-tarjetas, .caja-codigo y .btn-codigo de global.css) */
+.lista-invitaciones { display: flex; flex-direction: column; gap: var(--espacio-3); }
+/* Tarjeta seleccionable (propia: no depende de .ruta-opcion-tarjeta, que es de Rutas) */
+.invitacion-opcion {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  width: 100%;
+  padding: var(--espacio-4);
+  border: 2px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+  background-color: var(--color-fondo-claro);
+  color: var(--color-texto-principal);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.invitacion-opcion:hover { border-color: var(--color-acento-3); }
+.invitacion-opcion.seleccionada { border-color: var(--color-primario); background-color: var(--color-superficie); }
+.invitacion-opcion > .icono { width: 28px; height: 28px; color: var(--color-primario); }
+.invitacion-datos { flex: 1; min-width: 0; }
+.invitacion-datos > span { display: block; }
+.invitacion-flecha { color: var(--color-texto-secundario); }
+.bloque-vinculo { display: flex; flex-direction: column; gap: var(--espacio-3); }
+.bloque-vinculo .interruptor-fila { padding: var(--espacio-2) 0; border-top: none; }
+.nota-red { padding: 0 var(--espacio-1); }
+.nota-vinculo { text-align: center; }
 
 /* === PÁGINA: sala-crisis.html === */
 /* Sala de crisis */
@@ -1591,7 +1754,7 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
   color: var(--color-titulo);
 }
 
-/* === PÁGINAS: centro-monitoreo.html, sala-crisis.html === */
+/* === PÁGINAS: centro-avisos.html, sala-crisis.html === */
 /* Marcadores Leaflet - Crisis */
 .marcador-crisis {
     display: flex;
@@ -1783,7 +1946,7 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
     transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-/* === PÁGINAS: rutas.html, centro-monitoreo.html, sala-crisis.html, mapa-perimetral.html === */
+/* === PÁGINAS: rutas.html, monitoreo-en-vivo.html, centro-avisos.html, sala-crisis.html, mapa-perimetral.html === */
 /* Popups Leaflet */
 .leaflet-popup-content b {
     font-size: var(--texto-ui);
@@ -1932,4 +2095,163 @@ button.tecla-pildora:active { background-color: var(--color-acento-1); }
   .contenedor-mapa > #mapa-zonas { position: relative; min-height: 320px; }
   .panel-filtros { position: static; width: 100%; max-height: none; border-radius: 0; border-width: 1px 0 0; box-shadow: none; }
   .leyenda-mapa { padding: var(--espacio-4); }
+}
+
+
+/* === PÁGINA: red-confianza/monitoreo-en-vivo.html === */
+/* Monitoreo en vivo */
+.monitoreo-vivo-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.55fr) minmax(0, 1fr);
+  gap: var(--espacio-5);
+  align-items: stretch;
+}
+
+/* Red de confianza vinculada */
+.lista-personas-vinculadas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+.persona-tarjeta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espacio-2);
+  width: 100%;
+  padding: var(--espacio-3) var(--espacio-4);
+  border: 2px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+  background-color: var(--color-fondo-claro);
+  color: var(--color-texto-principal);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.persona-tarjeta:hover { border-color: var(--color-acento-3); }
+.persona-tarjeta.seleccionada {
+  border-color: var(--color-primario);
+  background-color: var(--color-superficie);
+}
+.persona-fila-superior {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  width: 100%;
+}
+.persona-nombre-grupo {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  min-width: 0;
+  color: var(--color-titulo);
+}
+.persona-nombre {
+  font-size: var(--texto-cuerpo);
+  font-weight: var(--peso-negrita);
+}
+.persona-linea {
+  font-size: var(--texto-pequeno);
+  color: var(--color-texto-secundario);
+}
+.nota-acompanamiento { margin-top: auto; }
+
+/* Detalle de la persona */
+.detalle-persona-cabecera {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+}
+.detalle-metricas {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--espacio-5);
+  padding: var(--espacio-3) var(--espacio-4);
+  border-radius: var(--radio-md);
+  background-color: var(--color-fondo-claro);
+  font-weight: var(--peso-negrita);
+  color: var(--color-titulo);
+}
+.detalle-metrica {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+.detalle-metrica-etiqueta {
+  font-size: var(--texto-pequeno);
+  color: var(--color-texto-secundario);
+}
+.contenedor-mapa.mapa-detalle-persona {
+  flex: 1 1 280px;
+  min-height: 280px;
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-lg);
+}
+.detalle-aviso {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  padding: var(--espacio-3) var(--espacio-4);
+  border-left: 4px solid var(--color-alerta-amarilla);
+  border-radius: var(--radio-md);
+  background-color: var(--color-fondo-claro);
+  font-weight: var(--peso-negrita);
+  color: var(--color-titulo);
+}
+.detalle-aviso.exito { border-left-color: var(--color-alerta-verde); }
+.detalle-aviso.info { border-left-color: var(--color-acento-3); }
+.detalle-aviso-icono { display: inline-flex; }
+.detalle-actividad {
+  padding: var(--espacio-3) var(--espacio-4);
+  border-radius: var(--radio-md);
+  background-color: var(--color-fondo-claro);
+}
+.detalle-actividad-titulo {
+  margin-bottom: var(--espacio-2);
+  font-size: var(--texto-ui);
+  font-weight: var(--peso-negrita);
+  color: var(--color-titulo);
+}
+.actividad-lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.actividad-item {
+  display: flex;
+  gap: var(--espacio-3);
+  font-size: var(--texto-pequeno);
+  color: var(--color-texto-secundario);
+}
+.actividad-hora {
+  flex-shrink: 0;
+  font-weight: var(--peso-negrita);
+}
+.btn-llamar-persona {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-2);
+  min-height: var(--zona-tactil-min);
+  padding: var(--espacio-3) var(--espacio-4);
+  border-radius: var(--radio-md);
+  background-color: var(--color-acento-1);
+  color: var(--color-primario);
+  font-weight: var(--peso-negrita);
+  transition: background-color 0.2s ease;
+}
+.btn-llamar-persona:hover { background-color: var(--color-acento-2); }
+.btn-llamar-persona[aria-disabled="true"] {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* Responsive monitoreo en vivo */
+@media (max-width: 900px) {
+  .monitoreo-vivo-grid { grid-template-columns: minmax(0, 1fr); }
 }

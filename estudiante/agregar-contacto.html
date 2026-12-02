@@ -109,31 +109,56 @@
 
                 <section class="cuadricula-2-col-igual">
                     <!-- Columna izquierda -->
-                    <form id="formAgregarContacto" class="tarjeta-base">
-                        <div class="formulario-avatar-fila">
-                            <div class="avatar-vista-previa-xl" id="avatarInicialVistaPrevia">M</div>
+                    <div class="columna-tarjetas">
+                        <form id="formAgregarContacto" class="tarjeta-base">
+                            <div class="formulario-avatar-fila">
+                                <div class="avatar-vista-previa-xl" id="avatarInicialVistaPrevia">M</div>
+                                <div>
+                                    <div class="tarjeta-titulo" id="etiquetaNombreVistaPrevia">Mayra Rodriguez</div>
+                                    <div class="tarjeta-subtitulo" id="etiquetaRelacionVistaPrevia">Relación: Familiar</div>
+                                </div>
+                            </div>
+                            <div class="grupo-formulario">
+                                <label class="etiqueta-formulario" for="entradaNombreCompleto">Nombres y Apellidos</label>
+                                <input type="text" id="entradaNombreCompleto" class="control-formulario" value="Mayra Rodriguez" placeholder="Ej. Mayra Rodriguez" required />
+                            </div>
+                            <div class="grupo-formulario">
+                                <span class="etiqueta-formulario" id="etiquetaRelacion">Relación</span>
+                                <div class="relacion-chips-fila" role="group" aria-labelledby="etiquetaRelacion">
+                                    <button type="button" class="btn-relacion-chip activo" data-rel="Familiar">Familiar</button>
+                                    <button type="button" class="btn-relacion-chip" data-rel="Amigo">Amigo</button>
+                                    <button type="button" class="btn-relacion-chip" data-rel="Compañero">Compañero</button>
+                                </div>
+                            </div>
+                            <div class="grupo-formulario">
+                                <label class="etiqueta-formulario" for="entradaCanalContacto">Celular o correo</label>
+                                <input type="text" id="entradaCanalContacto" class="control-formulario" value="976 543 129" placeholder="976 543 129 o correo@upc.edu.pe" required />
+                            </div>
+                        </form>
+
+                        <!-- Ingresar código de invitación (de una persona de confianza) -->
+                        <div class="tarjeta-base">
+                            <h2 class="tarjeta-titulo" id="tituloIngresarCodigo">Ingresar código de invitación</h2>
+                            <div class="caja-busqueda caja-codigo">
+                                <input type="text" id="entradaCodigoInvitacion" aria-labelledby="tituloIngresarCodigo" placeholder="Ingresar código" maxlength="12" autocomplete="off" autocapitalize="characters" />
+                                <button type="button" id="btnVincularCodigo" class="btn-secundario btn-compacto btn-codigo">Vincular</button>
+                            </div>
+                        </div>
+
+                        <!-- Invita a tu red de confianza (tu propio código) -->
+                        <div class="tarjeta-base tarjeta-fila">
                             <div>
-                                <div class="tarjeta-titulo" id="etiquetaNombreVistaPrevia">Mayra Rodriguez</div>
-                                <div class="tarjeta-subtitulo" id="etiquetaRelacionVistaPrevia">Relación: Familiar</div>
+                                <h2 class="tarjeta-titulo tarjeta-titulo-menor">Invita a tu red de confianza</h2>
+                                <p class="tarjeta-subtitulo">Comparte un código de vinculación</p>
+                            </div>
+                            <button type="button" id="btnGenerarCodigo" class="btn-secundario btn-compacto btn-codigo">Generar</button>
+                            <div class="aviso-invitacion-caja codigo-generado" id="bloqueCodigoGenerado" hidden>
+                                <span>Tu código de invitación:</span>
+                                <strong class="codigo-texto" id="codigoGenerado"></strong>
+                                <button type="button" id="btnCopiarCodigo" class="btn-secundario btn-compacto">Copiar</button>
                             </div>
                         </div>
-                        <div class="grupo-formulario">
-                            <label class="etiqueta-formulario" for="entradaNombreCompleto">Nombres y Apellidos</label>
-                            <input type="text" id="entradaNombreCompleto" class="control-formulario" value="Mayra Rodriguez" placeholder="Ej. Mayra Rodriguez" required />
-                        </div>
-                        <div class="grupo-formulario">
-                            <span class="etiqueta-formulario" id="etiquetaRelacion">Relación</span>
-                            <div class="relacion-chips-fila" role="group" aria-labelledby="etiquetaRelacion">
-                                <button type="button" class="btn-relacion-chip activo" data-rel="Familiar">Familiar</button>
-                                <button type="button" class="btn-relacion-chip" data-rel="Amigo">Amigo</button>
-                                <button type="button" class="btn-relacion-chip" data-rel="Compañero">Compañero</button>
-                            </div>
-                        </div>
-                        <div class="grupo-formulario">
-                            <label class="etiqueta-formulario" for="entradaCanalContacto">Celular o correo</label>
-                            <input type="text" id="entradaCanalContacto" class="control-formulario" value="976 543 129" placeholder="976 543 129 o correo@upc.edu.pe" required />
-                        </div>
-                    </form>
+                    </div>
 
                     <!-- Columna derecha -->
                     <div class="tarjeta-base">
@@ -179,6 +204,8 @@
         <!-- Notificación toast -->
         <div id="notificacionGlobal" class="notificacion" role="status" aria-live="polite"></div>
         <!-- Scripts de página -->
+        <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+        <script src="../js/supabase-client.js"></script>
         <script src="../js/app.js"></script>
     </body>
 </html>

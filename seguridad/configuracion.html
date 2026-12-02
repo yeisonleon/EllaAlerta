@@ -106,7 +106,7 @@
                                 <h4>Notificaciones sonoras en escritorio</h4>
                             </div>
                             <label class="switch">
-                                <input type="checkbox" aria-label="Notificaciones sonoras en escritorio" checked>
+                                <input type="checkbox" id="interruptorSonidoSeguridad" aria-label="Notificaciones sonoras en escritorio" checked>
                                 <span class="slider"></span>
                             </label>
                         </article>
@@ -119,7 +119,7 @@
                                 <h4>Radio de cobertura: 500m alrededor del campus</h4>
                             </div>
                             <label class="switch">
-                                <input type="checkbox" aria-label="Radio de cobertura: 500m alrededor del campus" checked>
+                                <input type="checkbox" id="interruptorRadioCobertura" aria-label="Radio de cobertura: 500m alrededor del campus" checked>
                                 <span class="slider"></span>
                             </label>
                         </article>
@@ -132,7 +132,7 @@
                                 <h4>Auto-escalar alertas sin atender tras 2 min</h4>
                             </div>
                             <label class="switch">
-                                <input type="checkbox" aria-label="Auto-escalar alertas sin atender tras 2 min" checked>
+                                <input type="checkbox" id="interruptorAutoEscalar" aria-label="Auto-escalar alertas sin atender tras 2 min" checked>
                                 <span class="slider"></span>
                             </label>
                         </article>
@@ -141,6 +141,8 @@
             </main>
         </div>
         <!-- Scripts de página -->
+        <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+        <script src="../js/supabase-client.js"></script>
         <script src="../js/app.js"></script>
     </body>
 </html>

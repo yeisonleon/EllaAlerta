@@ -38,20 +38,28 @@
     const pagina = (document.body && document.body.dataset.pagina) ||
       (esArchivo ? ultimo.replace(/\.html?$/i, '') : 'index');
     const segmento = { 'estudiante': 'estudiante', 'red-confianza': 'red-apoyo', 'seguridad': 'seguridad' }[carpeta] || 'publico';
-    return { pagina, carpeta, segmento, raiz: segmento === 'publico' ? '' : '../' };
+    return { pagina, carpeta, segmento, raiz: segmento === 'publico' ? '' : '../', usuario: null };
   })();
 
   // Funciones globales
 
   // Almacenamiento local
   const CLAVES = {
+    usuarios: 'ea_usuarios',
+    sesion: 'ea_uid',
     contactos: 'ellaAlertaContacts',
     patron: 'ellaAlertaPattern',
     prefs: 'ellaAlertaPrefs',
     apoyoPerfil: 'ellaAlertaApoyoPerfil',
     apoyoEstado: 'ellaAlertaApoyoEstado',
     apoyoLlamadas: 'ellaAlertaApoyoLlamadas',
-    segAtendidas: 'ellaAlertaSegAtendidas'
+    segAtendidas: 'ellaAlertaSegAtendidas',
+    codigos: 'ellaAlertaCodigos',
+    invitaciones: 'ellaAlertaInvitaciones',
+    vinculos: 'ellaAlertaVinculos',
+    apoyoPrefs: 'ellaAlertaApoyoPrefs',
+    segPrefs: 'ellaAlertaSegPrefs',
+    historialPdf: 'ellaAlertaHistorialPDF'
   };
 
   const Almacen = {
@@ -67,6 +75,159 @@
     },
     borrar(clave, sesion) {
       try { (sesion ? sessionStorage : localStorage).removeItem(clave); } catch (e) { }
+    },
+    async leerAsync(clave, sesion) {
+      return this.leer(clave, sesion);
+    },
+    async guardarAsync(clave, valor, sesion) {
+      return this.guardar(clave, valor, sesion);
+    },
+    async borrarAsync(clave, sesion) {
+      return this.borrar(clave, sesion);
+    }
+  };
+
+  const usarSupabase = () => !!(window.sb && window.EllaSupabase && window.EllaSupabase.configurado);
+
+  // Capa de datos asíncrona conectada a Supabase (con respaldo automático en modo demo local)
+  const Repositorio = {
+    async obtenerAlertasCampus(campus) {
+      if (usarSupabase()) {
+        const { data, error } = await window.sb
+          .from('alertas_sos')
+          .select('*')
+          .eq('campus', campus)
+          .order('creado_en', { ascending: false });
+        if (!error && Array.isArray(data)) {
+          return data.map((a) => ({
+            id: a.id,
+            tipo: a.tipo,
+            direccion: a.direccion,
+            hora: new Date(a.creado_en).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hour12: false }),
+            coords: `${a.lat}, ${a.lng}`,
+            estado: a.estado
+          }));
+        }
+      }
+      const base = ALERTAS_CAMPUS_BASE[campus] || ALERTAS_CAMPUS_BASE['san-miguel'];
+      const atendidas = new Set(((await Almacen.leerAsync(CLAVES.segAtendidas, true)) || []).map(String));
+      return base.map((a) => {
+        const yaAtendida = a.estado === 'atendida' || atendidas.has(String(a.id));
+        return { ...a, estado: yaAtendida ? 'atendida' : 'pendiente' };
+      });
+    },
+    async marcarAlertaAtendida(id) {
+      if (usarSupabase()) {
+        const { error } = await window.sb
+          .from('alertas_sos')
+          .update({
+            estado: 'atendida',
+            atendida_por: CTX.usuario ? CTX.usuario.id : null,
+            atendida_en: new Date().toISOString()
+          })
+          .eq('id', id);
+        if (!error) return true;
+      }
+      const actuales = new Set(((await Almacen.leerAsync(CLAVES.segAtendidas, true)) || []).map(String));
+      actuales.add(String(id));
+      await Almacen.guardarAsync(CLAVES.segAtendidas, Array.from(actuales), true);
+      return true;
+    },
+    async obtenerAnaliticaCampus() {
+      if (usarSupabase()) {
+        const { data, error } = await window.sb
+          .from('casos_anonimizados')
+          .select('*')
+          .order('creado_en', { ascending: false });
+        if (!error && Array.isArray(data) && data.length) {
+          const casos = data.map((c) => ({
+            id: c.codigo_caso,
+            incidente: c.incidente,
+            ubicacion: c.ubicacion,
+            fecha: c.fecha,
+            hora: c.hora,
+            zona: c.zona,
+            nivel: c.zona === 'Zona Roja' ? 'roja' : (c.zona === 'Zona Amarilla' ? 'amarilla' : 'verde')
+          }));
+          return {
+            kpis: {
+              total: String(casos.length),
+              zonaCritica: casos[0].ubicacion,
+              horaPico: '20:00 - 23:00'
+            },
+            casos
+          };
+        }
+      }
+      return {
+        kpis: { ...ANALITICA_BASE.kpis },
+        casos: ANALITICA_BASE.casos.map((c) => ({ ...c }))
+      };
+    },
+    async obtenerHistorialPDF() {
+      if (usarSupabase()) {
+        const { data, error } = await window.sb
+          .from('reportes_pdf')
+          .select('*')
+          .order('creado_en', { ascending: false });
+        if (!error && Array.isArray(data)) {
+          return data.map((r) => ({
+            id: r.id,
+            nombre: r.nombre,
+            fechaCorta: r.fecha_corta,
+            mes: r.mes,
+            filtro: r.filtro,
+            peso: r.peso,
+            snapshot: r.snapshot
+          }));
+        }
+      }
+      const dinamicos = await Almacen.leerAsync(CLAVES.historialPdf);
+      return Array.isArray(dinamicos) ? dinamicos : [];
+    },
+    async guardarHistorialPDF(registro) {
+      if (usarSupabase()) {
+        await window.sb.from('reportes_pdf').insert({
+          generado_por: CTX.usuario ? CTX.usuario.id : null,
+          campus: 'san-miguel',
+          nombre: registro.nombre,
+          fecha_corta: registro.fechaCorta,
+          mes: registro.mes,
+          filtro: registro.filtro,
+          peso: registro.peso,
+          snapshot: registro.snapshot
+        });
+      }
+      const lista = await this.obtenerHistorialPDF();
+      if (!usarSupabase()) {
+        lista.unshift(registro);
+        await Almacen.guardarAsync(CLAVES.historialPdf, lista);
+      }
+      return registro;
+    },
+    async obtenerContactos() {
+      if (usarSupabase() && CTX.usuario) {
+        const { data, error } = await window.sb
+          .from('contactos_confianza')
+          .select('*')
+          .eq('estudiante_id', CTX.usuario.id)
+          .order('creado_en', { ascending: true });
+        if (!error && Array.isArray(data)) {
+          return data.map((c) => ({
+            id: c.id,
+            initial: (c.nombre_contacto[0] || '?').toUpperCase(),
+            name: c.nombre_contacto,
+            permission: c.nivel_permiso,
+            status: c.estado,
+            phone: c.canal_contacto || ''
+          }));
+        }
+      }
+      return cargarContactos();
+    },
+    async guardarContactos(lista) {
+      guardarContactos(lista);
+      return lista;
     }
   };
 
@@ -143,24 +304,157 @@
     else if (movil.addListener) movil.addListener(() => abrir(false));
   }
 
+  // === PÁGINAS: todas las internas (estudiante/, red-confianza/ y seguridad/) ===
+  // Guardián de sesión y control de acceso por rol
+  const SEGMENTO_POR_ROL = {
+    estudiante: 'estudiante',
+    apoyo: 'red-apoyo',
+    seguridad: 'seguridad'
+  };
+
+  const INICIO_POR_ROL = {
+    estudiante: 'estudiante/rutas.html',
+    apoyo: 'red-confianza/monitoreo-en-vivo.html',
+    seguridad: 'seguridad/bandeja-alerta.html'
+  };
+
+  async function verificarSesion() {
+    if (CTX.segmento === 'publico') return null;
+
+    let usuario = null;
+
+    if (usarSupabase()) {
+      try {
+        const { data: { session } } = await window.sb.auth.getSession();
+        if (session) {
+          const { data: perfil } = await window.sb
+            .from('perfiles')
+            .select('*')
+            .eq('id', session.user.id)
+            .single();
+          if (perfil && perfil.activo) {
+            usuario = {
+              id: session.user.id,
+              correo: session.user.email,
+              nombre: perfil.nombre,
+              rol: perfil.rol,
+              activo: perfil.activo,
+              primerIngreso: !!perfil.primer_ingreso,
+              datos: perfil.datos || {}
+            };
+          }
+        }
+      } catch (e) { usuario = null; }
+    } else {
+      // Modo demo (sessionStorage + localStorage)
+      try {
+        const uid = sessionStorage.getItem(CLAVES.sesion);
+        const lista = Almacen.leer(CLAVES.usuarios);
+        if (uid && Array.isArray(lista)) {
+          usuario = lista.find((u) => u.id === uid && u.activo) || null;
+        }
+      } catch (e) { usuario = null; }
+    }
+
+    // Sin sesión activa -> redirigir al login
+    if (!usuario) {
+      location.replace(CTX.raiz + 'login.html');
+      return null;
+    }
+
+    // Sesión activa pero carpeta no corresponde al rol -> redirigir a su inicio
+    if (SEGMENTO_POR_ROL[usuario.rol] !== CTX.segmento) {
+      const destino = INICIO_POR_ROL[usuario.rol] || 'index.html';
+      location.replace(CTX.raiz + destino);
+      return null;
+    }
+
+    CTX.usuario = usuario;
+    return usuario;
+  }
+
+  // Persistir cambios del perfil activo en almacenamiento local (y preparar Supabase)
+  async function actualizarUsuarioLocal(cambios) {
+    if (!CTX.usuario) return null;
+    const datosActualizados = cambios.datos
+      ? { ...(CTX.usuario.datos || {}), ...cambios.datos }
+      : (CTX.usuario.datos || {});
+    CTX.usuario = { ...CTX.usuario, ...cambios, datos: datosActualizados };
+
+    if (usarSupabase()) {
+      await window.sb.from('perfiles').update({
+        nombre: CTX.usuario.nombre,
+        telefono: CTX.usuario.datos.telefonoEstudiante || CTX.usuario.datos.tel || CTX.usuario.datos.telefonoSeguridad || null,
+        relacion: CTX.usuario.datos.rel || null,
+        datos: CTX.usuario.datos
+      }).eq('id', CTX.usuario.id);
+    }
+
+    const lista = Almacen.leer(CLAVES.usuarios);
+    if (Array.isArray(lista)) {
+      const idx = lista.findIndex((u) => u.id === CTX.usuario.id);
+      if (idx !== -1) {
+        lista[idx] = { ...lista[idx], ...CTX.usuario };
+        Almacen.guardar(CLAVES.usuarios, lista);
+      }
+    }
+    return CTX.usuario;
+  }
+
+  // Sincronizar menú lateral y encabezados con el usuario logueado en los 3 segmentos
+  function sincronizarMenuUsuario() {
+    const u = CTX.usuario;
+    if (!u) return;
+
+    if (CTX.segmento === 'estudiante') {
+      const primerNombre = u.nombre.trim().split(/\s+/)[0] || u.nombre;
+      const sede = (u.datos && u.datos.sedeEstudiante) || 'UPC San Miguel';
+      qsa('.barra-lateral .usuario-nombre').forEach((n) => { n.textContent = primerNombre; });
+      qsa('.barra-lateral .usuario-avatar').forEach((a) => { a.textContent = iniciales(u.nombre); });
+      qsa('.barra-lateral .usuario-campus').forEach((c) => { c.textContent = sede; });
+
+      if (CTX.pagina === 'rutas') {
+        const saludo = qs('.pagina-titulo');
+        if (saludo) saludo.textContent = `Hola, ${primerNombre}`;
+        const antetitulo = qs('.pagina-antetitulo');
+        if (antetitulo) antetitulo.textContent = `${sede} · Monitoreo Activo`;
+      }
+    } else if (CTX.segmento === 'red-apoyo') {
+      sincronizarMenuApoyo();
+    } else if (CTX.segmento === 'seguridad') {
+      const sedeSeg = (u.datos && u.datos.sedeSeguridad) || 'Seguridad UPC';
+      qsa('.barra-lateral .usuario-nombre').forEach((n) => { n.textContent = u.nombre; });
+      qsa('.barra-lateral .usuario-avatar').forEach((a) => { a.textContent = iniciales(u.nombre); });
+      qsa('.barra-lateral .usuario-campus').forEach((c) => { c.textContent = sedeSeg; });
+
+      if (CTX.pagina === 'configuracion') {
+        const sub = qs('.pagina-subtitulo');
+        if (sub) sub.textContent = sedeSeg;
+      }
+    }
+  }
+
   // Cerrar sesión
   function iniciarCerrarSesion() {
-    const botones = qsa('#btnCerrarSesion, .cuenta-cerrar-sesion');
+    const botones = qsa('#btnCerrarSesion');
     botones.forEach((b) => {
       b.removeAttribute('onclick');
-      b.addEventListener('click', () => {
+      b.addEventListener('click', async () => {
         mostrarToast('Cerrando sesión...');
-        
-        [CLAVES.apoyoEstado, CLAVES.apoyoLlamadas, CLAVES.segAtendidas].forEach((k) => Almacen.borrar(k, true));
-        
-        Almacen.borrar('ea_uid', true); 
-        
+
+        if (usarSupabase()) {
+          try { await window.sb.auth.signOut(); } catch (e) {}
+        }
+
+        [CLAVES.apoyoEstado, CLAVES.apoyoLlamadas, CLAVES.segAtendidas, CLAVES.sesion].forEach((k) => Almacen.borrar(k, true));
+        CTX.usuario = null;
+
         setTimeout(() => { location.href = b.dataset.destino || (CTX.raiz + 'index.html'); }, 900);
       });
     });
   }
 
-  // === PÁGINAS: rutas.html, centro-monitoreo.html, sala-crisis.html, bandeja-alerta.html, mapa-perimetral.html ===
+  // === PÁGINAS: rutas.html, monitoreo-en-vivo.html, centro-avisos.html, sala-crisis.html, bandeja-alerta.html, mapa-perimetral.html ===
   // Crear mapa Leaflet
   function crearMapa(idContenedor, centro, zoom) {
     if (!$(idContenedor)) return null;
@@ -192,7 +486,7 @@
     if (navigator.vibrate) navigator.vibrate(ms);
   }
 
-  // === PÁGINAS: bandeja-alerta.html, estudiante/historial.html, historial-avisos.html ===
+  // === PÁGINAS: bandeja-alerta.html, estudiante/historial.html, centro-avisos.html ===
   // Marcar filtro activo
   function marcarFiltroActivo(botones, activo) {
     botones.forEach((b) => {
@@ -238,7 +532,12 @@
   function actualizarInsigniaContactos() {
     const el = $('insigniaContactosLateral');
     const g = Almacen.leer(CLAVES.contactos);
-    if (el && Array.isArray(g)) el.textContent = g.filter((c) => c.status === 'Activo').length;
+    const activos = Array.isArray(g) ? g.filter((c) => c.status === 'Activo').length : 2;
+    if (el) el.textContent = activos;
+    if (CTX.pagina === 'rutas') {
+      const pildora = qs('.encabezado-estado-pildora span:last-child');
+      if (pildora) pildora.textContent = `Red de Confianza activa (${activos} ${activos === 1 ? 'contacto' : 'contactos'})`;
+    }
   }
 
   // === PÁGINAS: agregar-contacto.html, red-confianza.html ===
@@ -246,6 +545,78 @@
   function guardarContactos(lista) {
     Almacen.guardar(CLAVES.contactos, lista);
     actualizarInsigniaContactos();
+  }
+
+  // === PÁGINAS: agregar-contacto.html, gestion-invitaciones.html ===
+  // Códigos de vinculación (demo: se guardan en localStorage; en producción los valida el servidor)
+  const ALFABETO_CODIGO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  // Código de prueba siempre válido: simula una invitación de una estudiante
+  const CODIGOS_DEMO = [{ codigo: 'EA-DEMO24', tipo: 'estudiante', nombre: 'Camila R.', tel: '' }];
+  const normalizarCodigo = (t) => String(t || '').toUpperCase().replace(/\s+/g, '');
+  const cargarCodigos = () => {
+    const g = Almacen.leer(CLAVES.codigos);
+    return Array.isArray(g) ? g : [];
+  };
+
+  // Generar un código nuevo a nombre de quien invita (tipo: 'estudiante' o 'apoyo')
+  function generarCodigoVinculo(tipo, nombre, tel) {
+    const lista = cargarCodigos();
+    let codigo;
+    do {
+      codigo = 'EA-' + Array.from({ length: 6 }, () => ALFABETO_CODIGO[Math.floor(Math.random() * ALFABETO_CODIGO.length)]).join('');
+    } while (lista.some((c) => c.codigo === codigo));
+    lista.push({ codigo, tipo, nombre, tel: tel || '', usado: false, creado: Date.now() });
+    Almacen.guardar(CLAVES.codigos, lista);
+    return codigo;
+  }
+
+  // Canjear un código recibido: debe ser del otro perfil y no haberse usado. Devuelve { registro } o { error }
+  function canjearCodigoVinculo(texto, tipoEmisor) {
+    const codigo = normalizarCodigo(texto);
+    if (!codigo) return { error: 'Escribe el código que recibiste.' };
+    if (!/^EA-[A-Z0-9]{4,8}$/.test(codigo)) return { error: 'El código no tiene un formato válido (ej. EA-K7M2QX).' };
+    const lista = cargarCodigos();
+    const guardado = lista.find((c) => c.codigo === codigo);
+    const registro = guardado || CODIGOS_DEMO.find((c) => c.codigo === codigo);
+    if (!registro) return { error: 'No encontramos ese código. Revisa que esté bien escrito.' };
+    if (registro.tipo !== tipoEmisor) {
+      return { error: tipoEmisor === 'estudiante'
+        ? 'Ese código es de una persona de apoyo. Pídele uno a la estudiante que quieres acompañar.'
+        : 'Ese código es de una estudiante. Pídele uno a la persona de apoyo que quieres agregar.' };
+    }
+    if (registro.usado) return { error: 'Ese código ya fue utilizado.' };
+    if (guardado) guardado.usado = true;
+    else lista.push({ ...registro, usado: true });
+    Almacen.guardar(CLAVES.codigos, lista);
+    return { registro };
+  }
+
+  // Enlaza los dos bloques de código (ingresar / generar). Los usan estudiante y red de apoyo
+  function iniciarBloquesCodigo(cfg) {
+    const entrada = $('entradaCodigoInvitacion'), bloque = $('bloqueCodigoGenerado'), texto = $('codigoGenerado');
+    if (!entrada || !bloque || !texto || !$('btnVincularCodigo') || !$('btnGenerarCodigo')) return;
+
+    const vincular = () => {
+      const r = canjearCodigoVinculo(entrada.value, cfg.emisor);
+      entrada.setAttribute('aria-invalid', String(!!r.error));
+      if (r.error) return mostrarToast(r.error);
+      entrada.value = '';
+      cfg.alVincular(r.registro);
+    };
+    on(entrada, 'input', () => entrada.removeAttribute('aria-invalid'));
+    on(entrada, 'keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); vincular(); } });
+    on('btnVincularCodigo', 'click', vincular);
+
+    on('btnGenerarCodigo', 'click', () => {
+      const codigo = generarCodigoVinculo(cfg.propietario, cfg.nombre(), cfg.tel ? cfg.tel() : '');
+      texto.textContent = codigo;
+      bloque.hidden = false;
+      mostrarToast(`Código ${codigo} generado. Compártelo con quien quieras vincular.`);
+    });
+    on('btnCopiarCodigo', 'click', async () => {
+      try { await navigator.clipboard.writeText(texto.textContent); mostrarToast('Código copiado'); }
+      catch (e) { mostrarToast('Copia el código manualmente: ' + texto.textContent); }
+    });
   }
 
   // === PÁGINA: alerta.html ===
@@ -742,6 +1113,24 @@
   // === PÁGINA: agregar-contacto.html ===
   // Agregar contacto
   function iniciarAgregarContacto() {
+    // Bloques de código: ingresar el código de una persona de apoyo o generar el propio
+    const usuarioLateral = qs('.barra-lateral .usuario-nombre');
+    iniciarBloquesCodigo({
+      propietario: 'estudiante',
+      emisor: 'apoyo',
+      nombre: () => (CTX.usuario && CTX.usuario.nombre) || (usuarioLateral && usuarioLateral.textContent.trim()) || 'Estudiante',
+      alVincular: (reg) => {
+        const lista = cargarContactos();
+        lista.push({
+          id: Date.now(), initial: (reg.nombre[0] || '?').toUpperCase(), name: `${reg.nombre} (Red de apoyo)`,
+          permission: 'Alertas + Trayectos', status: 'Activo', phone: reg.tel || 'Vinculada por código'
+        });
+        guardarContactos(lista);
+        mostrarToast(`Te vinculaste con ${reg.nombre}. Ya es parte de tu red de confianza.`);
+        setTimeout(() => { location.href = 'red-confianza.html'; }, 1100);
+      }
+    });
+
     const nombreIn = $('entradaNombreCompleto'), avatar = $('avatarInicialVistaPrevia');
     const nombreLbl = $('etiquetaNombreVistaPrevia'), relLbl = $('etiquetaRelacionVistaPrevia');
     const canalIn = $('entradaCanalContacto');
@@ -991,10 +1380,53 @@
   // === PÁGINA: estudiante/perfil.html ===
   // Perfil del estudiante
   function iniciarPerfilEstudiante() {
-    on('formPerfilEstudiante', 'submit', (e) => {
+    const form = $('formPerfilEstudiante');
+    if (!form) return;
+
+    const u = CTX.usuario || {};
+    const datos = u.datos || {};
+    const inputNombre = $('nombreEstudiante');
+    const inputTel = $('telefonoEstudiante');
+    const inputSede = $('sedeEstudiante');
+    const avatar = qs('.perfil-avatar-circulo', form);
+    const tituloNombre = qs('.perfil-nombre-titulo', form);
+    const textoCodigo = qs('.perfil-codigo-texto', form);
+
+    const pintar = () => {
+      const nombre = (CTX.usuario && CTX.usuario.nombre) || 'Daniela Mendoza';
+      const correo = (CTX.usuario && CTX.usuario.correo) || 'u202512345@upc.edu.pe';
+      const tel = ((CTX.usuario && CTX.usuario.datos && CTX.usuario.datos.telefonoEstudiante)) || '+51 987 321 654';
+      const sede = ((CTX.usuario && CTX.usuario.datos && CTX.usuario.datos.sedeEstudiante)) || 'Campus UPC San Miguel';
+
+      if (avatar) avatar.textContent = iniciales(nombre);
+      if (tituloNombre) tituloNombre.textContent = nombre;
+      if (textoCodigo) textoCodigo.textContent = `${correo} · ${sede}`;
+      if (inputNombre) inputNombre.value = nombre;
+      if (inputTel) inputTel.value = tel;
+      if (inputSede) inputSede.value = sede;
+    };
+
+    pintar();
+
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const nuevoNombre = inputNombre ? inputNombre.value.trim() : '';
+      const nuevoTel = inputTel ? inputTel.value.trim() : '';
+      if (!nuevoNombre) {
+        if (inputNombre) inputNombre.setAttribute('aria-invalid', 'true');
+        return mostrarToast('Escribe tu nombre completo.');
+      }
+      if (inputNombre) inputNombre.removeAttribute('aria-invalid');
+
+      await actualizarUsuarioLocal({
+        nombre: nuevoNombre,
+        datos: { telefonoEstudiante: nuevoTel }
+      });
+      pintar();
+      sincronizarMenuUsuario();
       mostrarToast('Datos de perfil actualizados correctamente');
     });
+
     on('btnEnviarSoporte', 'click', () => mostrarToast('Solicitud de contacto enviada a soporte.ellaalerta@upc.edu.pe'));
   }
 
@@ -1023,7 +1455,7 @@
   }
 
 
-  // === PÁGINA: historial-avisos.html ===
+  // === PÁGINA: centro-avisos.html ===
   // Red de apoyo
   const AVISOS = [
     { tipo: 'alerta', color: 'rojo', texto: 'Camila activó una alerta · Av. La Marina', hora: '22:50' },
@@ -1041,17 +1473,50 @@
     { nombre: 'Lucía (compañera)', estado: 'No puede', color: 'ambar' }
   ];
 
-  // === PÁGINAS: centro-monitoreo.html, historial-avisos.html, mi-cuenta.html, sala-crisis.html ===
-  // Perfil de apoyo base
-  const PERFIL_APOYO_BASE = { nombre: 'Rosa Quispe', correo: 'rosa.quispe@correo.com', tel: '+51 987 111 222', rel: 'Mamá' };
+  // === PÁGINAS: monitoreo-en-vivo.html, centro-avisos.html, mi-cuenta.html, sala-crisis.html, configuracion.html ===
+  // Perfil de apoyo base (prioriza el usuario autenticado en CTX.usuario)
+  const PERFIL_APOYO_BASE = { nombre: 'Rosa Quispe', correo: 'yeison.apoyo@gmail.com', tel: '+51 987 111 222', rel: 'Mamá' };
 
-  const perfilApoyo = () => ({ ...PERFIL_APOYO_BASE, ...(Almacen.leer(CLAVES.apoyoPerfil) || {}) });
+  const perfilApoyo = () => {
+    const u = CTX.usuario;
+    if (u && u.rol === 'apoyo') {
+      const d = u.datos || {};
+      return {
+        nombre: u.nombre || PERFIL_APOYO_BASE.nombre,
+        correo: u.correo || PERFIL_APOYO_BASE.correo,
+        tel: d.tel || PERFIL_APOYO_BASE.tel,
+        rel: d.rel || PERFIL_APOYO_BASE.rel
+      };
+    }
+    return { ...PERFIL_APOYO_BASE, ...(Almacen.leer(CLAVES.apoyoPerfil) || {}) };
+  };
+
+  // Invitaciones pendientes (demo: dos invitaciones de ejemplo hasta que se gestionen)
+  const INVITACIONES_BASE = [
+    { id: 1, nombre: 'María' },
+    { id: 2, nombre: 'Gabriela' }
+  ];
+  const cargarInvitaciones = () => {
+    const g = Almacen.leer(CLAVES.invitaciones);
+    return Array.isArray(g) ? g : INVITACIONES_BASE.map((i) => ({ ...i }));
+  };
+
+  // === PÁGINAS: todas las de red-confianza/ con menú lateral ===
+  // Insignia de invitaciones pendientes en el menú
+  function actualizarInsigniaInvitaciones() {
+    const el = $('insigniaInvitacionesLateral');
+    if (!el) return;
+    const n = cargarInvitaciones().length;
+    el.textContent = n;
+    el.hidden = n === 0;
+  }
 
   // Sincronizar menú
   function sincronizarMenuApoyo() {
     const p = perfilApoyo();
     qsa('.barra-lateral .usuario-nombre').forEach((n) => { n.textContent = p.nombre; });
     qsa('.barra-lateral .usuario-avatar').forEach((a) => { a.textContent = iniciales(p.nombre); });
+    actualizarInsigniaInvitaciones();
   }
 
   // === PÁGINAS: ninguna por ahora (ningún HTML tiene svg.mapa-svg) ===
@@ -1072,7 +1537,7 @@
     mapas.forEach((m) => { m.innerHTML = dibujo; });
   }
 
-  // === PÁGINA: historial-avisos.html ===
+  // === PÁGINA: centro-avisos.html ===
   // Fila de aviso
   const ICONOS_AVISO = {
     alerta: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
@@ -1105,192 +1570,351 @@
     if (resumen) resumen.innerHTML = AVISOS.slice(0, 3).map(filaAviso).join('');
   }
 
-  // === PÁGINA: centro-monitoreo.html ===
-  // Centro de monitoreo
-  function iniciarCentroMonitoreo() {
-    const contenedorMapa = $('mapa-centro-monitoreo');
-    const contenedorLista = $('lista-casos-monitoreo');
-    const filtroSelect = $('filtroCasos');
-    const btnCentrar = $('btnCentrarRadar');
-    const panelResumen = $('resumenCasoSeleccionado');
-    const contadorVisibles = $('contadorCasosVisibles');
-    
-    if (!contenedorMapa || !contenedorLista) return;
+  // === PÁGINA: monitoreo-en-vivo.html ===
+  // Monitoreo en vivo
+  const ESTADO_PERSONA = {
+    trayecto: { etiqueta: 'En trayecto', clase: '' },
+    casa: { etiqueta: 'En casa', clase: 'finalizada' }
+  };
 
-    let mapaMonitoreo = null;
-    const marcadoresMapa = {};
-    const tarjetasDOM = {};
+  // Personas vinculadas
+  const PERSONAS_BASE = [
+    {
+      id: 'daniela', nombre: 'Daniela', estado: 'trayecto', destino: 'UPC San Miguel', linea: 'Hacia UPC San Miguel',
+      bateria: 82, eta: '21:45', telefono: '+51987654321',
+      coords: [-12.0745, -77.0880], destinoCoords: [-12.0768, -77.0935],
+      ruta: [[-12.0770, -77.0825], [-12.0760, -77.0850], [-12.0745, -77.0880], [-12.0752, -77.0912], [-12.0768, -77.0935]],
+      aviso: { tipo: 'detencion', texto: 'Detención de 5 min en Av. La Marina' },
+      actividad: [
+        { hora: '21:27', texto: 'Detención detectada · Av. La Marina' },
+        { hora: '21:18', texto: 'Daniela inició su trayecto a UPC' }
+      ]
+    },
+    {
+      id: 'janet', nombre: 'Janet', estado: 'casa', destino: 'Casa', linea: 'Llegada confirmada',
+      bateria: 64, eta: null, telefono: '+51987123456',
+      coords: [-12.0560, -77.0630], destinoCoords: null, ruta: null,
+      aviso: { tipo: 'llegada', texto: 'Llegada confirmada a casa · 21:05' },
+      actividad: [
+        { hora: '21:05', texto: 'Janet llegó a casa · Trayecto finalizado' },
+        { hora: '20:32', texto: 'Janet inició su trayecto a casa' }
+      ]
+    },
+    {
+      id: 'yasmira', nombre: 'Yasmira', estado: 'casa', destino: 'Casa', linea: 'Llegada confirmada',
+      bateria: 91, eta: null, telefono: '+51987333444',
+      coords: [-12.1190, -77.0300], destinoCoords: null, ruta: null,
+      aviso: { tipo: 'llegada', texto: 'Llegada confirmada a casa · 20:48' },
+      actividad: [
+        { hora: '20:48', texto: 'Yasmira llegó a casa · Trayecto finalizado' },
+        { hora: '20:15', texto: 'Yasmira inició su trayecto a casa' }
+      ]
+    }
+  ];
 
-    const vistaLimaGeneral = { coords: [-12.0800, -77.0300], zoom: 12 };
-
-    // Casos activos
-    const casosActivos = [
-        {
-            id: "caso-1",
-            nombre: "Camila R.",
-            distrito: "San Miguel",
-            ubicacion: "Av. La Marina cdra. 28",
-            coords: [-12.0768, -77.0935],
-            estado: "peligro",
-            etiqueta: "SOS Inminente",
-            bateria: "68%",
-            hora: "22:50"
-        },
-        {
-            id: "caso-2",
-            nombre: "Sofía T.",
-            distrito: "Surco",
-            ubicacion: "Av. Encalada cdra. 12",
-            coords: [-12.1150, -76.9720],
-            estado: "movimiento",
-            etiqueta: "Trayecto Activo",
-            bateria: "82%",
-            hora: "22:45"
-        },
-        {
-            id: "caso-3",
-            nombre: "Luciana M.",
-            distrito: "Miraflores",
-            ubicacion: "Parque Kennedy",
-            coords: [-12.1215, -77.0298],
-            estado: "peligro",
-            etiqueta: "Desvío de Ruta",
-            bateria: "15%",
-            hora: "22:55"
-        },
-        {
-            id: "caso-4",
-            nombre: "Valeria Q.",
-            distrito: "Los Olivos",
-            ubicacion: "Av. Carlos Izaguirre",
-            coords: [-11.9950, -77.0700],
-            estado: "movimiento",
-            etiqueta: "Llegando a destino",
-            bateria: "40%",
-            hora: "22:30"
-        }
-    ];
-
-    // Mapa vista general
-    mapaMonitoreo = crearMapa('mapa-centro-monitoreo', vistaLimaGeneral.coords, vistaLimaGeneral.zoom);
-    
-    // Icono SOS
-    const svgSOS = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`;
-    // Icono trayecto
-    const svgTrayecto = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>`;
-
-    const crearIconoMonitoreo = (estado) => {
-        const esSOS = estado === 'peligro';
-        return L.divIcon({ 
-            className: `marcador-crisis ${esSOS ? 'marcador-alerta-viva pulso-activo' : 'marcador-unidad'}`, 
-            html: esSOS ? svgSOS : svgTrayecto, 
-            iconSize: esSOS ? [36, 36] : [28, 28], 
-            iconAnchor: esSOS ? [18, 18] : [14, 14] 
-        });
+  // Persona desde un vínculo aceptado
+  function personaDesdeVinculo(v) {
+    const nombre = v.apodo || v.nombre;
+    const f = v.vinculada ? new Date(v.vinculada) : null;
+    const hora = f && !isNaN(f) ? f.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hour12: false }) : '--:--';
+    return {
+      id: `v${v.id}`, nombre, estado: 'casa', destino: 'Casa', linea: 'Sin trayectos activos',
+      bateria: null, eta: null, telefono: null, coords: null, destinoCoords: null, ruta: null,
+      aviso: { tipo: 'info', texto: `Vinculada recientemente${v.parentesco ? ` · ${v.parentesco}` : ''}` },
+      actividad: [{ hora, texto: `Te vinculaste con ${nombre}` }]
     };
-
-    // Renderizar casos
-    function renderizarCasos(filtro = 'todas') {
-        contenedorLista.innerHTML = '';
-        Object.values(marcadoresMapa).forEach(m => mapaMonitoreo.removeLayer(m));
-        
-        let casosMostrados = 0;
-
-        casosActivos.forEach(caso => {
-            if (filtro !== 'todas' && caso.estado !== filtro) return;
-            
-            casosMostrados++;
-
-            // Tarjeta del caso
-            const tarjeta = document.createElement('div');
-            tarjeta.className = 'tarjeta-caso-monitoreo';
-            tarjeta.id = `tarjeta-${caso.id}`;
-            const claseEtiqueta = caso.estado === 'peligro' ? 'inminente' : 'finalizada vivo';
-
-            tarjeta.innerHTML = `
-                <div class="caso-cabecera">
-                    <span class="caso-nombre">${esc(caso.nombre)}</span>
-                    <span class="estado-etiqueta ${claseEtiqueta}">${esc(caso.etiqueta)}</span>
-                </div>
-                <div class="caso-detalle"><strong>${esc(caso.distrito)}:</strong> ${esc(caso.ubicacion)}</div>
-                <div class="caso-detalle">Hora: ${esc(caso.hora)} · Batería: ${esc(caso.bateria)}</div>
-            `;
-            
-            contenedorLista.appendChild(tarjeta);
-            tarjetasDOM[caso.id] = tarjeta;
-
-            // Marcador del caso
-            const marcador = L.marker(caso.coords, { icon: crearIconoMonitoreo(caso.estado) })
-                .bindPopup(`
-                    <b>${esc(caso.nombre)}</b><br>
-                    Estado: ${esc(caso.etiqueta)}<br>
-                    Ubicación: ${esc(caso.ubicacion)}
-                `);
-            
-            marcador.addTo(mapaMonitoreo);
-            marcadoresMapa[caso.id] = marcador;
-
-            // Sincronizar lista y mapa
-            
-            const enfocarCaso = () => {
-                Object.values(tarjetasDOM).forEach(t => t.classList.remove('seleccionado'));
-                tarjeta.classList.add('seleccionado');
-                
-                mapaMonitoreo.flyTo(caso.coords, 16, { duration: 1.5 });
-                marcador.openPopup();
-                
-                panelResumen.innerHTML = `<strong>Rastreo activo:</strong> ${esc(caso.nombre)} · ${esc(caso.ubicacion)} (${esc(caso.etiqueta)})`;
-            };
-
-            tarjeta.addEventListener('click', enfocarCaso);
-            
-            marcador.on('click', () => {
-                enfocarCaso();
-                tarjeta.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            });
-        });
-
-        contadorVisibles.textContent = casosMostrados;
-        if (casosMostrados === 0) {
-            contenedorLista.innerHTML = '<p style="color: var(--color-texto-secundario); padding: 10px;">No hay casos que coincidan con el filtro.</p>';
-        }
+  }
+  function cargarPersonasVinculadas() {
+    const personas = PERSONAS_BASE.map((p) => ({ ...p }));
+    const vinculos = Almacen.leer(CLAVES.vinculos);
+    if (Array.isArray(vinculos)) {
+      vinculos.forEach((v) => {
+        const nombre = String(v.apodo || v.nombre || '').toLowerCase();
+        if (nombre && !personas.some((p) => p.nombre.toLowerCase() === nombre)) personas.push(personaDesdeVinculo(v));
+      });
     }
-
-    renderizarCasos();
-    setTimeout(() => mapaMonitoreo.invalidateSize(), 400);
-
-    // Filtros y centrado
-    if (filtroSelect) {
-        filtroSelect.addEventListener('change', (e) => {
-            renderizarCasos(e.target.value);
-            btnCentrar.click();
-        });
-    }
-
-    if (btnCentrar) {
-        btnCentrar.addEventListener('click', () => {
-            Object.values(tarjetasDOM).forEach(t => t.classList.remove('seleccionado'));
-            mapaMonitoreo.closePopup();
-            mapaMonitoreo.flyTo(vistaLimaGeneral.coords, vistaLimaGeneral.zoom, { duration: 1.5 });
-            panelResumen.innerHTML = `<strong>Vista General:</strong> Mostrando <span id="contadorCasosVisibles">${Object.values(marcadoresMapa).length}</span> casos activos. Selecciona un caso de la lista.`;
-        });
-    }
-
-    // Mapa responsive
-    window.addEventListener('resize', () => {
-        if (mapaMonitoreo) setTimeout(() => mapaMonitoreo.invalidateSize(), 200);
-    });
+    return personas;
   }
 
-  // === PÁGINA: historial-avisos.html ===
-  // Historial de avisos
-  function iniciarHistorialAvisos() {
-    pintarAvisos('todos');
-    const botones = qsa('#filtros-avisos [data-f]');
-    botones.forEach((b) => b.addEventListener('click', () => {
-      marcarFiltroActivo(botones, b);
-      pintarAvisos(b.dataset.f);
+  function iniciarMonitoreoEnVivo() {
+    const lista = $('listaPersonasVinculadas');
+    if (!lista) return;
+    const ui = {
+      resumen: $('resumenRedVinculada'), nombre: $('detalleNombre'), destino: $('detalleDestino'),
+      bateria: $('detalleBateria'), eta: $('detalleEta'), aviso: $('detalleAviso'),
+      avisoIcono: $('detalleAvisoIcono'), avisoTexto: $('detalleAvisoTexto'),
+      actividad: $('detalleActividad'), llamar: $('btnLlamarPersona'), textoLlamar: $('textoLlamarPersona')
+    };
+    const personas = cargarPersonasVinculadas();
+    const VISTA_LIMA = { coords: [-12.0800, -77.0300], zoom: 12 };
+    const svg = (interior) => `<svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${interior}</svg>`;
+    const ICONO_USUARIO = svg('<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle>');
+    const ICONO_FLECHA = '<svg class="icono persona-flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>';
+    const ICONOS_AVISO = {
+      detencion: svg('<polygon points="12 2 22 12 12 22 2 12 12 2"></polygon><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>'),
+      llegada: svg('<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline>'),
+      info: svg('<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle>')
+    };
+    const CLASE_AVISO_PERSONA = { detencion: '', llegada: ' exito', info: ' info' };
+    let activa = (personas.find((p) => p.estado === 'trayecto') || personas[0] || {}).id || null;
+
+    // Mapa Leaflet - Monitoreo
+    const mapa = crearMapa('mapa-monitoreo-vivo', VISTA_LIMA.coords, VISTA_LIMA.zoom);
+    const capa = mapa ? L.layerGroup().addTo(mapa) : null;
+    const colorRuta = getComputedStyle(document.documentElement).getPropertyValue('--color-primario').trim() || '#2E3F6D';
+    const crearIconoPersona = (clase) => L.divIcon({
+      className: `marcador-crisis ${clase}`, html: ICONO_USUARIO, iconSize: [30, 30], iconAnchor: [15, 15]
+    });
+
+    // Lista de personas
+    function pintarLista() {
+      const enTrayecto = personas.filter((p) => p.estado === 'trayecto').length;
+      ui.resumen.textContent = `${personas.length} ${personas.length === 1 ? 'vinculada' : 'vinculadas'} · ${enTrayecto} en trayecto`;
+      lista.innerHTML = personas.length ? personas.map((p) => {
+        const e = ESTADO_PERSONA[p.estado];
+        const sel = p.id === activa;
+        return `
+          <button type="button" class="persona-tarjeta${sel ? ' seleccionada' : ''}" data-id="${esc(p.id)}" aria-pressed="${sel}">
+            <span class="persona-fila-superior">
+              <span class="persona-nombre-grupo">${ICONO_USUARIO}<span class="persona-nombre">${esc(p.nombre)}</span></span>
+              ${ICONO_FLECHA}
+            </span>
+            <span class="estado-etiqueta ${e.clase}">${esc(e.etiqueta)}</span>
+            <span class="persona-linea">${esc(p.linea)}</span>
+          </button>`;
+      }).join('') : '<p class="lugar-desc">Aún no tienes personas vinculadas. Acepta una invitación para comenzar.</p>';
+    }
+
+    // Trazado en el mapa
+    function dibujarMapa(p) {
+      if (!mapa || !capa) return;
+      capa.clearLayers();
+      const puntos = [];
+      if (p.ruta && p.ruta.length > 1) {
+        L.polyline(p.ruta, { color: colorRuta, weight: 5, opacity: 0.85 }).addTo(capa);
+        puntos.push(...p.ruta);
+      }
+      if (p.destinoCoords) {
+        L.marker(p.destinoCoords, { icon: crearIconoPersona('marcador-destino') })
+          .bindPopup(`<b>Destino</b><br>${esc(p.destino)}`).addTo(capa);
+      }
+      if (p.coords) {
+        L.marker(p.coords, { icon: crearIconoPersona('marcador-unidad') })
+          .bindPopup(`<b>${esc(p.nombre)}</b><br>${esc(ESTADO_PERSONA[p.estado].etiqueta)}`).addTo(capa);
+        if (!puntos.length) puntos.push(p.coords);
+      }
+      if (puntos.length > 1) mapa.fitBounds(puntos, { padding: [30, 30], maxZoom: 16 });
+      else if (puntos.length === 1) mapa.setView(puntos[0], 15);
+      else mapa.setView(VISTA_LIMA.coords, VISTA_LIMA.zoom);
+      refrescarMapa(mapa);
+    }
+
+    // Panel de detalle
+    function pintarDetalle() {
+      const p = personas.find((x) => x.id === activa);
+      if (!p) return;
+      const e = ESTADO_PERSONA[p.estado];
+      ui.nombre.textContent = `${p.nombre} · ${e.etiqueta}`;
+      ui.destino.textContent = `${p.estado === 'trayecto' ? 'Destino' : 'Ubicación'} · ${p.destino}`;
+      ui.bateria.textContent = p.bateria == null ? 'Sin datos de batería' : `${p.bateria}% de batería`;
+      ui.eta.textContent = p.eta || '—';
+      ui.aviso.className = `detalle-aviso${CLASE_AVISO_PERSONA[p.aviso.tipo] || ''}`;
+      ui.avisoIcono.innerHTML = ICONOS_AVISO[p.aviso.tipo] || ICONOS_AVISO.info;
+      ui.avisoTexto.textContent = p.aviso.texto;
+      ui.actividad.innerHTML = p.actividad.map((a) =>
+        `<li class="actividad-item"><span class="actividad-hora">${esc(a.hora)}</span><span>${esc(a.texto)}</span></li>`).join('');
+      ui.textoLlamar.textContent = `Llamar a ${p.nombre}`;
+      if (p.telefono) {
+        ui.llamar.setAttribute('href', `tel:${p.telefono}`);
+        ui.llamar.removeAttribute('aria-disabled');
+      } else {
+        ui.llamar.setAttribute('href', '#');
+        ui.llamar.setAttribute('aria-disabled', 'true');
+      }
+      dibujarMapa(p);
+    }
+
+    // Seleccionar persona
+    function seleccionar(id) {
+      activa = id;
+      qsa('.persona-tarjeta', lista).forEach((b) => {
+        const sel = b.dataset.id === id;
+        b.classList.toggle('seleccionada', sel);
+        b.setAttribute('aria-pressed', String(sel));
+      });
+      pintarDetalle();
+    }
+
+    on(lista, 'click', (e) => {
+      const b = e.target.closest('.persona-tarjeta');
+      if (b) seleccionar(b.dataset.id);
+    });
+    on(ui.llamar, 'click', (e) => {
+      if (ui.llamar.getAttribute('aria-disabled') === 'true') return e.preventDefault();
+      const p = personas.find((x) => x.id === activa);
+      if (p) mostrarToast(`Abriendo el marcador: ${p.nombre}`);
+    });
+    window.addEventListener('resize', () => refrescarMapa(mapa));
+
+    pintarLista();
+    pintarDetalle();
+  }
+
+  // === PÁGINA: centro-avisos.html ===
+  // Centro de avisos
+  function iniciarCentroAvisos() {
+    const pestanas = qsa('#pestanasAvisos [data-pestana]');
+    const paneles = { casos: $('panel-casos'), historial: $('panel-historial') };
+    let radar = null;
+
+    // Pestañas
+    function mostrarPestana(nombre) {
+      const activo = pestanas.find((b) => b.dataset.pestana === nombre) || pestanas[0];
+      if (!activo) return;
+      pestanas.forEach((b) => {
+        const es = b === activo;
+        b.classList.toggle('btn-primario', es);
+        b.classList.toggle('btn-secundario', !es);
+        b.setAttribute('aria-selected', String(es));
+      });
+      Object.keys(paneles).forEach((k) => { if (paneles[k]) paneles[k].classList.toggle('oculto', k !== activo.dataset.pestana); });
+      if (activo.dataset.pestana === 'casos') refrescarMapa(radar);
+    }
+    const pestanaDesdeHash = () => (location.hash === '#historial' ? 'historial' : 'casos');
+
+    // Radar de casos activos
+    function iniciarRadarCasos() {
+      const contenedorMapa = $('mapa-centro-avisos');
+      const contenedorLista = $('lista-casos-monitoreo');
+      const filtroSelect = $('filtroCasos');
+      const btnCentrar = $('btnCentrarRadar');
+      const panelResumen = $('resumenCasoSeleccionado');
+      if (!contenedorMapa || !contenedorLista) return null;
+
+      const marcadoresMapa = {};
+      const tarjetasDOM = {};
+      const vistaLimaGeneral = { coords: [-12.0800, -77.0300], zoom: 12 };
+
+      // Casos activos
+      const casosActivos = [
+        { id: 'caso-1', nombre: 'Camila R.', distrito: 'San Miguel', ubicacion: 'Av. La Marina cdra. 28', coords: [-12.0768, -77.0935], estado: 'peligro', etiqueta: 'SOS Inminente', bateria: '68%', hora: '22:50' },
+        { id: 'caso-2', nombre: 'Sofía T.', distrito: 'Surco', ubicacion: 'Av. Encalada cdra. 12', coords: [-12.1150, -76.9720], estado: 'movimiento', etiqueta: 'Trayecto Activo', bateria: '82%', hora: '22:45' },
+        { id: 'caso-3', nombre: 'Luciana M.', distrito: 'Miraflores', ubicacion: 'Parque Kennedy', coords: [-12.1215, -77.0298], estado: 'peligro', etiqueta: 'Desvío de Ruta', bateria: '15%', hora: '22:55' },
+        { id: 'caso-4', nombre: 'Valeria Q.', distrito: 'Los Olivos', ubicacion: 'Av. Carlos Izaguirre', coords: [-11.9950, -77.0700], estado: 'movimiento', etiqueta: 'Llegando a destino', bateria: '40%', hora: '22:30' }
+      ];
+
+      // Mapa vista general
+      const mapa = crearMapa('mapa-centro-avisos', vistaLimaGeneral.coords, vistaLimaGeneral.zoom);
+
+      // Iconos de marcador
+      const svgSOS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>';
+      const svgTrayecto = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>';
+      const crearIconoMonitoreo = (estado) => {
+        const esSOS = estado === 'peligro';
+        return L.divIcon({
+          className: `marcador-crisis ${esSOS ? 'marcador-alerta-viva pulso-activo' : 'marcador-unidad'}`,
+          html: esSOS ? svgSOS : svgTrayecto,
+          iconSize: esSOS ? [36, 36] : [28, 28],
+          iconAnchor: esSOS ? [18, 18] : [14, 14]
+        });
+      };
+      const pintarResumenGeneral = (n) => {
+        panelResumen.innerHTML = `<strong>Vista General:</strong> Mostrando <span id="contadorCasosVisibles">${n}</span> casos activos. Selecciona un caso de la lista para ver sus detalles.`;
+      };
+
+      // Renderizar casos
+      function renderizarCasos(filtro = 'todas') {
+        contenedorLista.innerHTML = '';
+        if (mapa) Object.values(marcadoresMapa).forEach((m) => mapa.removeLayer(m));
+        Object.keys(marcadoresMapa).forEach((k) => delete marcadoresMapa[k]);
+        Object.keys(tarjetasDOM).forEach((k) => delete tarjetasDOM[k]);
+        let casosMostrados = 0;
+
+        casosActivos.forEach((caso) => {
+          if (filtro !== 'todas' && caso.estado !== filtro) return;
+          casosMostrados++;
+
+          // Tarjeta del caso
+          const tarjeta = document.createElement('div');
+          tarjeta.className = 'tarjeta-caso-monitoreo';
+          tarjeta.id = `tarjeta-${caso.id}`;
+          const claseEtiqueta = caso.estado === 'peligro' ? 'inminente' : 'finalizada vivo';
+          tarjeta.innerHTML = `
+            <div class="caso-cabecera">
+              <span class="caso-nombre">${esc(caso.nombre)}</span>
+              <span class="estado-etiqueta ${claseEtiqueta}">${esc(caso.etiqueta)}</span>
+            </div>
+            <div class="caso-detalle"><strong>${esc(caso.distrito)}:</strong> ${esc(caso.ubicacion)}</div>
+            <div class="caso-detalle">Hora: ${esc(caso.hora)} · Batería: ${esc(caso.bateria)}</div>`;
+          contenedorLista.appendChild(tarjeta);
+          tarjetasDOM[caso.id] = tarjeta;
+
+          // Enfocar caso
+          const enfocarCaso = () => {
+            Object.values(tarjetasDOM).forEach((t) => t.classList.remove('seleccionado'));
+            tarjeta.classList.add('seleccionado');
+            if (mapa) mapa.flyTo(caso.coords, 16, { duration: 1.5 });
+            if (marcadoresMapa[caso.id]) marcadoresMapa[caso.id].openPopup();
+            panelResumen.innerHTML = `<strong>Rastreo activo:</strong> ${esc(caso.nombre)} · ${esc(caso.ubicacion)} (${esc(caso.etiqueta)})`;
+          };
+          tarjeta.addEventListener('click', enfocarCaso);
+
+          // Marcador del caso
+          if (mapa) {
+            const marcador = L.marker(caso.coords, { icon: crearIconoMonitoreo(caso.estado) })
+              .bindPopup(`<b>${esc(caso.nombre)}</b><br>Estado: ${esc(caso.etiqueta)}<br>Ubicación: ${esc(caso.ubicacion)}`);
+            marcador.addTo(mapa);
+            marcadoresMapa[caso.id] = marcador;
+            marcador.on('click', () => {
+              enfocarCaso();
+              tarjeta.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            });
+          }
+        });
+
+        const contador = $('contadorCasosVisibles');
+        if (contador) contador.textContent = casosMostrados;
+        if (casosMostrados === 0) contenedorLista.innerHTML = '<p class="lugar-desc">No hay casos que coincidan con el filtro.</p>';
+        return casosMostrados;
+      }
+
+      // Centrar radar
+      function centrarRadar(n) {
+        Object.values(tarjetasDOM).forEach((t) => t.classList.remove('seleccionado'));
+        if (mapa) {
+          mapa.closePopup();
+          mapa.flyTo(vistaLimaGeneral.coords, vistaLimaGeneral.zoom, { duration: 1.5 });
+        }
+        pintarResumenGeneral(n);
+      }
+
+      renderizarCasos();
+      refrescarMapa(mapa);
+      if (filtroSelect) filtroSelect.addEventListener('change', (e) => centrarRadar(renderizarCasos(e.target.value)));
+      if (btnCentrar) btnCentrar.addEventListener('click', () => centrarRadar(Object.keys(tarjetasDOM).length));
+      window.addEventListener('resize', () => refrescarMapa(mapa));
+      return mapa;
+    }
+
+    // Historial de avisos
+    function iniciarHistorial() {
+      if (!$('lista-avisos')) return;
+      pintarAvisos('todos');
+      const botones = qsa('#filtros-avisos [data-f]');
+      botones.forEach((b) => b.addEventListener('click', () => {
+        marcarFiltroActivo(botones, b);
+        pintarAvisos(b.dataset.f);
+      }));
+    }
+
+    radar = iniciarRadarCasos();
+    iniciarHistorial();
+    pestanas.forEach((b) => b.addEventListener('click', () => {
+      mostrarPestana(b.dataset.pestana);
+      history.replaceState(null, '', b.dataset.pestana === 'historial' ? '#historial' : `${location.pathname}${location.search}`);
     }));
+    window.addEventListener('hashchange', () => mostrarPestana(pestanaDesdeHash()));
+    mostrarPestana(pestanaDesdeHash());
   }
 
   // === PÁGINA: sala-crisis.html ===
@@ -1442,7 +2066,7 @@
     };
     mostrarPerfil();
 
-    on('guardar-perfil', 'click', () => {
+    on('guardar-perfil', 'click', async () => {
       let ok = true;
       Object.keys(campos).forEach((k) => {
         const input = $(campos[k]);
@@ -1454,46 +2078,225 @@
       const nuevo = {};
       Object.keys(campos).forEach((k) => { nuevo[k] = $(campos[k]).value.trim(); });
       Almacen.guardar(CLAVES.apoyoPerfil, nuevo);
+      await actualizarUsuarioLocal({
+        nombre: nuevo.nombre,
+        correo: nuevo.correo,
+        datos: { tel: nuevo.tel, rel: nuevo.rel }
+      });
       mostrarPerfil();
-      sincronizarMenuApoyo();
+      sincronizarMenuUsuario();
       mostrarToast('Cambios guardados.');
     });
     on('cambiar-clave', 'click', () => mostrarToast('Te enviamos un enlace a ' + perfilApoyo().correo));
   }
 
+  // === PÁGINA: red-confianza/configuracion.html ===
+  // Configuración de apoyo
+  const APOYO_PREFS_BASE = { criticas: true, segundoPlano: true, avisosTrayecto: true, avisosDesvio: true, sonido: true, vibracion: true, canal: 'app' };
+  function iniciarConfiguracionApoyo() {
+    const interruptores = [
+      ['interruptorCriticas', 'criticas', 'Notificaciones críticas'],
+      ['interruptorSegundoPlano', 'segundoPlano', 'Alertas en segundo plano'],
+      ['interruptorAvisosTrayecto', 'avisosTrayecto', 'Avisos de trayecto'],
+      ['interruptorAvisosDesvio', 'avisosDesvio', 'Avisos de detención o desvío'],
+      ['interruptorSonidoApoyo', 'sonido', 'Sonido de alerta'],
+      ['interruptorVibracionApoyo', 'vibracion', 'Vibración']
+    ];
+    if (!interruptores.some(([id]) => $(id))) return;
+    const leerPrefs = () => ({ ...APOYO_PREFS_BASE, ...(Almacen.leer(CLAVES.apoyoPrefs) || {}) });
+    const prefs = leerPrefs();
+
+    // Interruptores
+    interruptores.forEach(([id, clave, nombre]) => {
+      const el = $(id);
+      if (!el) return;
+      el.checked = prefs[clave];
+      el.addEventListener('change', () => {
+        Almacen.guardar(CLAVES.apoyoPrefs, { ...leerPrefs(), [clave]: el.checked });
+        mostrarToast(`${nombre}: ${el.checked ? 'activado' : 'desactivado'}`);
+      });
+    });
+
+    // Canal preferido
+    const canal = $('selectCanalAlertas');
+    if (canal) {
+      canal.value = prefs.canal;
+      canal.addEventListener('change', () => {
+        Almacen.guardar(CLAVES.apoyoPrefs, { ...leerPrefs(), canal: canal.value });
+        mostrarToast(`Canal de alertas críticas: ${canal.options[canal.selectedIndex].text}`);
+      });
+    }
+  }
+
+  // === PÁGINA: gestion-invitaciones.html ===
+  // Gestión de invitaciones y vinculación
+  function iniciarGestionInvitaciones() {
+    const lista = $('listaInvitaciones');
+    if (!lista) return;
+    const ui = {
+      resumen: $('resumenInvitaciones'), titulo: $('detalleTitulo'), subtitulo: $('detalleSubtitulo'),
+      criticas: $('permisoCriticas'), segundoPlano: $('permisoSegundoPlano'),
+      apodo: $('entradaApodo'), parentesco: $('selectorParentesco'),
+      guardar: $('btnGuardarVinculo'), rechazar: $('btnRechazarInvitacion')
+    };
+    const ICONO_USUARIO = '<svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>';
+    const ICONO_FLECHA = '<svg class="icono invitacion-flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>';
+
+    let invitaciones = cargarInvitaciones();
+    let activa = invitaciones.length ? invitaciones[0].id : null;
+
+    const guardarInvitaciones = () => {
+      Almacen.guardar(CLAVES.invitaciones, invitaciones);
+      actualizarInsigniaInvitaciones();
+    };
+
+    // Lista de invitaciones (seleccionable)
+    function pintarLista() {
+      const n = invitaciones.length;
+      ui.resumen.textContent = n === 0 ? 'No tienes invitaciones pendientes'
+        : n === 1 ? '1 persona quiere conectar contigo' : `${n} personas quieren conectar contigo`;
+      lista.innerHTML = n ? invitaciones.map((inv) => {
+        const sel = inv.id === activa;
+        return `
+          <button type="button" class="invitacion-opcion${sel ? ' seleccionada' : ''}" data-id="${esc(inv.id)}" aria-pressed="${sel}">
+            ${ICONO_USUARIO}
+            <span class="invitacion-datos">
+              <span class="lugar-titulo">${esc(inv.nombre)}</span>
+              <span class="lugar-desc">Pendiente${sel ? ' · Seleccionada' : ''}</span>
+            </span>
+            ${ICONO_FLECHA}
+          </button>`;
+      }).join('') : '<p class="lugar-desc">Cuando alguien te invite, aparecerá aquí. También puedes ingresar un código.</p>';
+    }
+
+    // Detalle de la invitación elegida
+    function pintarDetalle() {
+      const inv = invitaciones.find((i) => i.id === activa);
+      [ui.criticas, ui.segundoPlano, ui.apodo, ui.parentesco, ui.guardar, ui.rechazar].forEach((c) => { c.disabled = !inv; });
+      ui.apodo.removeAttribute('aria-invalid');
+      ui.criticas.checked = true;
+      ui.segundoPlano.checked = true;
+      if (!inv) {
+        ui.titulo.textContent = 'Selecciona una invitación';
+        ui.subtitulo.textContent = 'Elige una invitación de la lista para revisar los permisos y vincularte.';
+        ui.apodo.value = '';
+        return;
+      }
+      ui.titulo.textContent = `${inv.nombre} te invita a su red`;
+      ui.subtitulo.textContent = 'Como contacto de confianza recibirás alertas y podrás acompañar sus trayectos.';
+      ui.apodo.value = inv.nombre;
+      ui.parentesco.selectedIndex = 0;
+    }
+
+    function seleccionar(id) {
+      activa = id;
+      pintarLista();
+      pintarDetalle();
+    }
+    // Quitar la invitación atendida y pasar a la siguiente
+    function resolver(inv) {
+      invitaciones = invitaciones.filter((i) => i.id !== inv.id);
+      guardarInvitaciones();
+      seleccionar(invitaciones.length ? invitaciones[0].id : null);
+    }
+
+    on(lista, 'click', (e) => {
+      const b = e.target.closest('.invitacion-opcion');
+      if (b) seleccionar(Number(b.dataset.id));
+    });
+
+    on(ui.guardar, 'click', () => {
+      const inv = invitaciones.find((i) => i.id === activa);
+      if (!inv) return mostrarToast('Selecciona una invitación primero.');
+      const apodo = ui.apodo.value.trim();
+      ui.apodo.setAttribute('aria-invalid', String(!apodo));
+      if (!apodo) return mostrarToast('Escribe el apodo con el que verás a esta persona.');
+      const vinculos = Almacen.leer(CLAVES.vinculos);
+      Almacen.guardar(CLAVES.vinculos, (Array.isArray(vinculos) ? vinculos : []).concat([{
+        id: inv.id, nombre: inv.nombre, apodo, parentesco: ui.parentesco.value,
+        notificacionesCriticas: ui.criticas.checked, alertasSegundoPlano: ui.segundoPlano.checked,
+        vinculada: new Date().toISOString()
+      }]));
+      mostrarToast(`Te vinculaste con ${inv.nombre}. Ahora recibirás sus alertas.`);
+      resolver(inv);
+    });
+
+    on(ui.rechazar, 'click', () => {
+      const inv = invitaciones.find((i) => i.id === activa);
+      if (!inv) return;
+      mostrarToast(`Rechazaste la invitación de ${inv.nombre}.`);
+      resolver(inv);
+    });
+    on(ui.apodo, 'input', () => ui.apodo.removeAttribute('aria-invalid'));
+
+    // Bloques de código: ingresar el código de una estudiante o generar el propio
+    iniciarBloquesCodigo({
+      propietario: 'apoyo',
+      emisor: 'estudiante',
+      nombre: () => perfilApoyo().nombre,
+      tel: () => perfilApoyo().tel,
+      alVincular: (reg) => {
+        const nueva = { id: Date.now(), nombre: reg.nombre };
+        invitaciones = [nueva].concat(invitaciones);
+        guardarInvitaciones();
+        seleccionar(nueva.id);
+        mostrarToast(`Código válido: ${reg.nombre} te invita a su red.`);
+      }
+    });
+
+    pintarLista();
+    pintarDetalle();
+  }
+
 
   // Segmento seguridad
 
+  // Datos base de alertas por campus (demo; en producción se consultan en Supabase)
+  const ALERTAS_CAMPUS_BASE = {
+    'san-miguel': [
+      { id: '1', tipo: 'Acoso', direccion: 'Avenida La Marina', hora: '22:50', coords: '-12.073614, -77.101125', estado: 'pendiente' },
+      { id: '2', tipo: 'Seguimiento', direccion: 'Avenida Escardó', hora: '22:35', coords: '-12.071408024012014, -77.09182955050444', estado: 'pendiente' },
+      { id: '3', tipo: 'Poca iluminación', direccion: 'Avenida Precursores', hora: '21:40', coords: '-12.069840713638767, -77.09593976804254', estado: 'atendida' },
+      { id: '4', tipo: 'Robo de pertenencias', direccion: 'Avenida Venezuela', hora: '23:40', coords: '-12.06096614419872, -77.08344627803707', estado: 'pendiente' }
+    ],
+    'san-isidro': [
+      { id: 'si-1', tipo: 'Seguimiento', direccion: 'Av. General Salaverry cdra. 22', hora: '22:15', coords: '-12.0872, -77.0501', estado: 'pendiente' },
+      { id: 'si-2', tipo: 'Poca iluminación', direccion: 'Calle Los Castaños', hora: '21:10', coords: '-12.0885, -77.0489', estado: 'atendida' }
+    ],
+    'monterico': [
+      { id: 'mo-1', tipo: 'Acoso', direccion: 'Av. Primavera cdra. 23', hora: '22:40', coords: '-12.1041, -76.9629', estado: 'pendiente' },
+      { id: 'mo-2', tipo: 'Robo de pertenencias', direccion: 'Puerta Vehicular Alonso de Molina', hora: '21:55', coords: '-12.1028, -76.9645', estado: 'pendiente' }
+    ],
+    'villa': [
+      { id: 'vi-1', tipo: 'Paradero solitario', direccion: 'Av. Alameda San Marcos', hora: '22:20', coords: '-12.1973, -77.0085', estado: 'pendiente' },
+      { id: 'vi-2', tipo: 'Poca iluminación', direccion: 'Av. Huaylas · Paradero', hora: '20:50', coords: '-12.1958, -77.0102', estado: 'atendida' }
+    ]
+  };
+
   // === PÁGINA: bandeja-alerta.html ===
   // Bandeja de alertas
-  function iniciarBandejaAlertas() {
+  async function iniciarBandejaAlertas() {
     const ui = {
       etiqueta: $('detalle-etiqueta'), titulo: $('detalle-titulo'), direccion: $('detalle-direccion'),
-      tiempo: $('detalle-tiempo'), coordenadas: $('detalle-coordenadas'), atender: $('btn-marcar-atendida')
+      tiempo: $('detalle-tiempo'), coordenadas: $('detalle-coordenadas'), atender: $('btn-marcar-atendida'),
+      coordinar: $('btn-coordinar-policia')
     };
-    if (!ui.etiqueta || !ui.titulo) return;
-    const alertas = {};
-    const atendidas = new Set((Almacen.leer(CLAVES.segAtendidas, true) || []).map(String));
-    let activa = null, mapa = null, marcador = null;
+    const contenedorLista = $('contenedorListaAlertas');
+    if (!ui.etiqueta || !ui.titulo || !contenedorLista) return;
 
-    // Buscador y filtros
+    const selectCampus = $('campus');
     const inputBuscador = $('buscadorAlertas');
     const botonesFiltro = qsa('#filtrosAlertas button');
     const contador = $('contadorAlertas');
-    const contenedorLista = $('contenedorListaAlertas');
-    let filtroActual = 'todas';
-    let mensajeVacio = null;
 
-    // Leer datos de botones
-    const ARGUMENTOS = /'((?:\\.|[^'\\])*)'/g;
-    qsa('[id^="btn-tarjeta-"]').forEach((btn) => {
-      const args = Array.from((btn.getAttribute('onclick') || '').matchAll(ARGUMENTOS)).map((m) => m[1].replace(/\\'/g, "'"));
-      if (args.length < 7) { console.warn('[EllaAlerta] Botón de alerta sin datos legibles:', btn.id); return; }
-      const [etiqueta, color, titulo, direccion, hora, coords, id] = args;
-      alertas[id] = { etiqueta, color, titulo, direccion, hora, coords, id };
-      btn.removeAttribute('onclick');
-      btn.addEventListener('click', () => mostrarDetalle(alertas[id]));
-    });
+    let campusActual = (selectCampus && selectCampus.value) || 'san-miguel';
+    let alertasLista = [];
+    let activaId = null;
+    let mapa = null;
+    let marcador = null;
+    let filtroActual = 'todas';
+
+    const normalizar = (str) => String(str || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
     function estiloEtiqueta(atendida) {
       ui.etiqueta.className = atendida ? 'ruta-insignia-segura' : 'ruta-insignia-peligro';
@@ -1501,17 +2304,29 @@
       ui.etiqueta.style.color = '';
     }
 
+    function limpiarDetalle() {
+      activaId = null;
+      ui.etiqueta.className = 'estado-etiqueta';
+      ui.etiqueta.textContent = 'SELECCIONE UNA ALERTA';
+      ui.titulo.textContent = 'Esperando selección...';
+      ui.direccion.textContent = 'Ubicación no seleccionada...';
+      if (ui.tiempo) ui.tiempo.textContent = 'Hora: --:--';
+      if (ui.coordenadas) ui.coordenadas.textContent = 'Coordenadas: ----.----, ----.----';
+      if (ui.atender) ui.atender.style.display = '';
+    }
+
     function mostrarDetalle(a) {
-      activa = a;
-      const yaAtendida = atendidas.has(String(a.id)) || /ATENDIDA/i.test(a.etiqueta);
-      ui.etiqueta.textContent = yaAtendida ? 'ATENDIDA FINALIZADA' : a.etiqueta;
+      if (!a) return limpiarDetalle();
+      activaId = String(a.id);
+      const yaAtendida = a.estado === 'atendida';
+      ui.etiqueta.textContent = yaAtendida ? 'ATENDIDA FINALIZADA' : 'PENDIENTE ACTIVA';
       estiloEtiqueta(yaAtendida);
-      ui.titulo.textContent = a.titulo;
-      ui.direccion.textContent = a.direccion;
-      if (ui.tiempo) ui.tiempo.textContent = a.hora;
-      if (ui.coordenadas) ui.coordenadas.textContent = 'Coordenadas: ' + a.coords;
+      ui.titulo.textContent = `Tipo: ${a.tipo}`;
+      ui.direccion.textContent = `Dirección: ${a.direccion}`;
+      if (ui.tiempo) ui.tiempo.textContent = `Hora: ${a.hora}`;
+      if (ui.coordenadas) ui.coordenadas.textContent = `Coordenadas: ${a.coords}`;
       if (ui.atender) ui.atender.style.display = yaAtendida ? 'none' : '';
-      elegir(qsa('[id^="tarjeta-"]'), 'seleccionada', $('tarjeta-' + a.id));
+      elegir(qsa('.ruta-opcion-tarjeta', contenedorLista), 'seleccionada', $(`tarjeta-${a.id}`));
 
       const [lat, lng] = a.coords.split(',').map(parseFloat);
       if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
@@ -1520,111 +2335,106 @@
         if (mapa) marcador = L.marker([lat, lng]).addTo(mapa);
       } else {
         mapa.setView([lat, lng], 17);
-        marcador.setLatLng([lat, lng]);
+        if (marcador) marcador.setLatLng([lat, lng]);
       }
       refrescarMapa(mapa);
     }
 
-    function pintarTarjetaAtendida(id) {
-      const tarjeta = $('tarjeta-' + id);
-      if (!tarjeta) return;
-      const insignia = qs('[class*="ruta-insignia"]', tarjeta);
-      if (insignia) {
-        insignia.classList.remove('ruta-insignia-peligro', 'ruta-insignia-moderada');
-        insignia.classList.add('ruta-insignia-segura');
-        insignia.textContent = 'Atendida';
-      }
-      tarjeta.style.borderLeftColor = 'var(--color-alerta-verde)';
-    }
-
-    // Filtrar y buscar
-    const normalizar = (str) => str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-
-    function aplicarFiltrosYBusqueda() {
-        const query = inputBuscador ? normalizar(inputBuscador.value) : '';
-        let visibles = 0;
-
-        Object.values(alertas).forEach(a => {
-            const tarjeta = $('tarjeta-' + a.id);
-            if (!tarjeta) return;
-
-            const esAtendida = atendidas.has(String(a.id)) || /ATENDIDA/i.test(a.etiqueta);
-            
-            // Filtro por estado
-            let pasaEstado = true;
-            if (filtroActual === 'pendientes' && esAtendida) pasaEstado = false;
-            if (filtroActual === 'atendidas' && !esAtendida) pasaEstado = false;
-
-            // Búsqueda por texto
-            let pasaBusqueda = true;
-            if (query) {
-                const textoPlano = normalizar(a.titulo + ' ' + a.direccion);
-                pasaBusqueda = textoPlano.includes(query);
-            }
-
-            if (pasaEstado && pasaBusqueda) {
-                tarjeta.style.display = '';
-                visibles++;
-            } else {
-                tarjeta.style.display = 'none';
-            }
-        });
-
-        // Actualizar contador
-        if (contador) contador.textContent = `${visibles} alerta${visibles !== 1 ? 's' : ''}`;
-
-        // Estado vacío
-        if (visibles === 0) {
-            if (!mensajeVacio && contenedorLista) {
-                mensajeVacio = document.createElement('p');
-                mensajeVacio.className = 'lugar-desc mt-3';
-                mensajeVacio.style.textAlign = 'center';
-                contenedorLista.appendChild(mensajeVacio);
-            }
-            if (mensajeVacio) {
-                mensajeVacio.textContent = 'No se encontraron alertas con estos filtros.';
-                mensajeVacio.style.display = 'block';
-            }
-        } else if (mensajeVacio) {
-            mensajeVacio.style.display = 'none';
+    function renderizarLista() {
+      const query = inputBuscador ? normalizar(inputBuscador.value) : '';
+      const filtradas = alertasLista.filter((a) => {
+        const esAtendida = a.estado === 'atendida';
+        if (filtroActual === 'pendientes' && esAtendida) return false;
+        if (filtroActual === 'atendidas' && !esAtendida) return false;
+        if (query) {
+          const textoPlano = normalizar(`${a.tipo} ${a.direccion}`);
+          if (!textoPlano.includes(query)) return false;
         }
+        return true;
+      });
+
+      if (contador) contador.textContent = `${filtradas.length} alerta${filtradas.length !== 1 ? 's' : ''}`;
+
+      if (!filtradas.length) {
+        contenedorLista.innerHTML = '<p class="lugar-desc mt-3" style="text-align:center;">No se encontraron alertas con estos filtros.</p>';
+        return;
+      }
+
+      contenedorLista.innerHTML = filtradas.map((a) => {
+        const esAtendida = a.estado === 'atendida';
+        const sel = String(a.id) === activaId ? ' seleccionada' : '';
+        return `
+          <article id="tarjeta-${esc(a.id)}" class="ruta-opcion-tarjeta ${esAtendida ? 'alerta-tarjeta-verde' : 'alerta-tarjeta-roja'}${sel}">
+            <div class="ruta-opcion-cabecera">
+              <span class="ruta-opcion-titulo">Tipo: ${esc(a.tipo)}</span>
+              <span class="${esAtendida ? 'ruta-insignia-segura' : 'ruta-insignia-peligro'}">${esAtendida ? 'Atendida' : 'Pendiente'}</span>
+            </div>
+            <p class="ruta-opcion-desc">Dirección: ${esc(a.direccion)}</p>
+            <div class="ruta-opcion-cabecera mt-3">
+              <span class="ruta-opcion-meta">Hora: ${esc(a.hora)}</span>
+              <button type="button" class="btn-secundario btn-compacto btn-ver-alerta" data-id="${esc(a.id)}">Ver</button>
+            </div>
+          </article>`;
+      }).join('');
     }
 
-    // Eventos de filtros
+    async function cargarAlertas(campus) {
+      campusActual = campus;
+      alertasLista = await Repositorio.obtenerAlertasCampus(campusActual);
+      limpiarDetalle();
+      renderizarLista();
+    }
+
+    // Delegación de clics sobre las tarjetas generadas
+    contenedorLista.addEventListener('click', (e) => {
+      const btn = e.target.closest('.btn-ver-alerta');
+      const card = e.target.closest('.ruta-opcion-tarjeta');
+      const id = btn ? btn.dataset.id : (card ? card.id.replace('tarjeta-', '') : null);
+      if (!id) return;
+      const alerta = alertasLista.find((a) => String(a.id) === String(id));
+      if (alerta) mostrarDetalle(alerta);
+    });
+
+    if (selectCampus) {
+      selectCampus.addEventListener('change', () => cargarAlertas(selectCampus.value));
+    }
+
     if (inputBuscador) {
-        inputBuscador.addEventListener('input', aplicarFiltrosYBusqueda);
-    }
-    
-    if (botonesFiltro.length > 0) {
-        botonesFiltro.forEach(btn => {
-            btn.addEventListener('click', () => {
-                marcarFiltroActivo(botonesFiltro, btn);
-                filtroActual = btn.dataset.filtro;
-                aplicarFiltrosYBusqueda();
-            });
-        });
+      inputBuscador.addEventListener('input', renderizarLista);
     }
 
-    function marcarComoAtendida() {
-      if (!activa) return mostrarToast('Selecciona una alerta primero.');
-      atendidas.add(String(activa.id));
-      Almacen.guardar(CLAVES.segAtendidas, Array.from(atendidas), true);
-      ui.etiqueta.textContent = 'ATENDIDA FINALIZADA';
-      estiloEtiqueta(true);
-      if (ui.atender) ui.atender.style.display = 'none';
-      pintarTarjetaAtendida(activa.id);
-      mostrarToast('Alerta marcada como atendida');
-      
-      aplicarFiltrosYBusqueda();
+    if (botonesFiltro.length > 0) {
+      botonesFiltro.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          marcarFiltroActivo(botonesFiltro, btn);
+          filtroActual = btn.dataset.filtro;
+          renderizarLista();
+        });
+      });
     }
 
     if (ui.atender) {
       ui.atender.removeAttribute('onclick');
-      ui.atender.addEventListener('click', marcarComoAtendida);
+      ui.atender.addEventListener('click', async () => {
+        const activa = alertasLista.find((a) => String(a.id) === activaId);
+        if (!activa) return mostrarToast('Selecciona una alerta primero.');
+        await Repositorio.marcarAlertaAtendida(activa.id);
+        activa.estado = 'atendida';
+        mostrarDetalle(activa);
+        renderizarLista();
+        mostrarToast('Alerta marcada como atendida');
+      });
     }
-    
-    atendidas.forEach(pintarTarjetaAtendida);
-    aplicarFiltrosYBusqueda();
+
+    if (ui.coordinar) {
+      ui.coordinar.addEventListener('click', () => {
+        const activa = alertasLista.find((a) => String(a.id) === activaId);
+        if (!activa) return mostrarToast('Selecciona una alerta para coordinar con la Policía (105).');
+        mostrarToast(`Canal 105 notificado: ${activa.tipo} en ${activa.direccion}`);
+      });
+    }
+
+    await cargarAlertas(campusActual);
   }
 
   // === PÁGINA: mapa-perimetral.html ===
@@ -1778,10 +2588,54 @@
     }
   }
 
+  // Datos base de analítica (demo; en producción se consultan en Supabase)
+  const ANALITICA_BASE = {
+    kpis: { total: '24', zonaCritica: 'Av. La Marina', horaPico: '20:00 - 23:00' },
+    casos: [
+      { id: 'Caso #104', incidente: 'Acoso', ubicacion: 'Av. La Marina', fecha: '15 Nov', hora: '21:40', zona: 'Zona Roja', nivel: 'roja' },
+      { id: 'Caso #103', incidente: 'Poca luz', ubicacion: 'Ca. Escardó', fecha: '12 Nov', hora: '20:15', zona: 'Zona Amarilla', nivel: 'amarilla' },
+      { id: 'Caso #102', incidente: 'Seguimiento', ubicacion: 'Paradero', fecha: '08 Nov', hora: '22:05', zona: 'Zona Roja', nivel: 'roja' }
+    ]
+  };
+
   // === PÁGINA: analitica.html ===
   // Analítica y exportación
-  function iniciarAnalitica() {
+  async function iniciarAnalitica() {
     const btnExportar = $('btnExportarPDF');
+    const tbody = $('cuerpoTablaAnalitica') || qs('.tabla-contenedor tbody');
+    if (!btnExportar && !tbody) return;
+
+    const datosAnalitica = await Repositorio.obtenerAnaliticaCampus();
+    const { kpis, casos } = datosAnalitica;
+
+    // Renderizar KPIs
+    const elTotal = $('kpiTotalIncidentes');
+    const elZona = $('kpiZonaCritica');
+    const elHora = $('kpiHoraPico');
+    if (elTotal) elTotal.textContent = kpis.total;
+    if (elZona) elZona.textContent = kpis.zonaCritica;
+    if (elHora) elHora.textContent = kpis.horaPico;
+
+    // Renderizar contador y filas de casos anonimizados
+    const contadorReg = $('contadorCasosAnalitica');
+    if (contadorReg) contadorReg.textContent = `${casos.length} registro${casos.length !== 1 ? 's' : ''}`;
+
+    if (tbody) {
+      tbody.innerHTML = casos.length ? casos.map((c) => {
+        const claseZona = c.nivel === 'roja' ? 'ruta-insignia-peligro'
+          : (c.nivel === 'amarilla' ? 'ruta-insignia-moderada' : 'ruta-insignia-segura');
+        return `
+          <tr>
+            <td class="celda-destacada">${esc(c.id)}</td>
+            <td>${esc(c.incidente)}</td>
+            <td>${esc(c.ubicacion)}</td>
+            <td>${esc(c.fecha)}</td>
+            <td>${esc(c.hora)}</td>
+            <td><span class="${claseZona}">${esc(c.zona)}</span></td>
+          </tr>`;
+      }).join('') : '<tr><td colspan="6" style="text-align:center; padding:24px;">No hay casos anonimizados registrados.</td></tr>';
+    }
+
     if (!btnExportar) return;
 
     btnExportar.addEventListener('click', async () => {
@@ -1825,31 +2679,25 @@
 
             yPos += 15;
 
-            // Extraer KPIs
-            const tarjetas = qsa('.tarjeta-metrica');
-            
-            let valTotal = '--', valZona = '--', valHora = '--';
-            
-            if (tarjetas.length >= 3) {
-                valTotal = qs('.metrica-valor', tarjetas[0]).textContent.trim();
-                valZona = qs('.metrica-valor', tarjetas[1]).textContent.trim();
-                valHora = qs('.metrica-valor', tarjetas[2]).textContent.trim();
+            // Extraer KPIs actuales
+            const valTotal = kpis.total;
+            const valZona = kpis.zonaCritica;
+            const valHora = kpis.horaPico;
 
-                doc.setFontSize(12);
-                doc.setTextColor(colorPrimario[0], colorPrimario[1], colorPrimario[2]);
-                doc.text('Indicadores Principales', margenIzq, yPos);
-                
-                yPos += 8;
-                doc.setFontSize(10);
-                doc.setTextColor(0, 0, 0);
-                doc.setFont('helvetica', 'normal');
-                doc.text(`• Total de incidentes (Mes): ${valTotal}`, margenIzq + 5, yPos);
-                yPos += 6;
-                doc.text(`• Zona más crítica: ${valZona}`, margenIzq + 5, yPos);
-                yPos += 6;
-                doc.text(`• Hora pico: ${valHora}`, margenIzq + 5, yPos);
-                yPos += 12;
-            }
+            doc.setFontSize(12);
+            doc.setTextColor(colorPrimario[0], colorPrimario[1], colorPrimario[2]);
+            doc.text('Indicadores Principales', margenIzq, yPos);
+            
+            yPos += 8;
+            doc.setFontSize(10);
+            doc.setTextColor(0, 0, 0);
+            doc.setFont('helvetica', 'normal');
+            doc.text(`• Total de incidentes (Mes): ${valTotal}`, margenIzq + 5, yPos);
+            yPos += 6;
+            doc.text(`• Zona más crítica: ${valZona}`, margenIzq + 5, yPos);
+            yPos += 6;
+            doc.text(`• Hora pico: ${valHora}`, margenIzq + 5, yPos);
+            yPos += 12;
 
             // Tabla del PDF
             doc.setFontSize(12);
@@ -1858,39 +2706,25 @@
             doc.text('Registro de Casos Anonimizados', margenIzq, yPos);
             yPos += 4;
 
-            const tablaOriginal = qs('.tabla-contenedor table');
-            
+            const filasData = casos.map((c) => [c.id, c.incidente, c.ubicacion, c.fecha, c.hora, c.zona]);
+
             doc.autoTable({
-                html: tablaOriginal,
+                head: [['CASO', 'INCIDENTE', 'UBICACIÓN', 'FECHA', 'HORA', 'ZONA']],
+                body: filasData,
                 startY: yPos,
                 theme: 'striped',
                 headStyles: { fillColor: colorPrimario, textColor: [255, 255, 255] },
-                styles: { font: 'helvetica', fontSize: 9, cellPadding: 4 },
-                didParseCell: function(data) {
-                    if (typeof data.cell.text === 'string') {
-                        data.cell.text = data.cell.text.trim().replace(/\s+/g, ' ');
-                    } else if (Array.isArray(data.cell.text)) {
-                        data.cell.text = data.cell.text.map(s => s.trim().replace(/\s+/g, ' '));
-                    }
-                }
+                styles: { font: 'helvetica', fontSize: 9, cellPadding: 4 }
             });
 
             // Guardar y descargar
             doc.save('Reporte_EllaAlerta_Analitica.pdf');
             mostrarToast('Reporte exportado exitosamente en formato PDF');
             
-            // Guardar en historial
+            // Guardar en historial asíncrono
             const fechaHora = new Date();
             const mesActual = fechaHora.toLocaleString('es-PE', { month: 'long' });
             const mesCapitalizado = mesActual.charAt(0).toUpperCase() + mesActual.slice(1);
-            
-            const filasData = [];
-            const filasHTML = qsa('.tabla-contenedor tbody tr');
-            filasHTML.forEach(tr => {
-                const celdasHTML = Array.from(tr.querySelectorAll('td'));
-                const celdas = celdasHTML.map(td => td.textContent.trim().replace(/\s+/g, ' '));
-                filasData.push(celdas);
-            });
 
             const nuevoRegistro = {
                 id: 'pdf_' + Date.now(),
@@ -1905,9 +2739,7 @@
                 }
             };
 
-            const historialLocal = Almacen.leer('ellaAlertaHistorialPDF') || [];
-            historialLocal.unshift(nuevoRegistro);
-            Almacen.guardar('ellaAlertaHistorialPDF', historialLocal);
+            await Repositorio.guardarHistorialPDF(nuevoRegistro);
 
         } catch (error) {
             console.error('Error generando PDF:', error);
@@ -1941,12 +2773,12 @@
     }
 
     // Cargar registros
-    function cargarRegistros() {
+    async function cargarRegistros() {
         const registrosEjemplo = [
             { id: 'ej1', nombre: 'Reporte_incidencia.pdf', fechaCorta: '15 Nov 2026', mes: 'Noviembre', filtro: 'Últimos 7 días (Zona Roja)', peso: '1.2 MB', snapshot: null },
             { id: 'ej2', nombre: 'Reporte_semanal.pdf', fechaCorta: '08 Nov 2026', mes: 'Noviembre', filtro: 'Turno noche', peso: '980 KB', snapshot: null }
         ];
-        const dinamicos = Almacen.leer('ellaAlertaHistorialPDF') || [];
+        const dinamicos = await Repositorio.obtenerHistorialPDF();
         
         registrosHistorial = [...dinamicos, ...registrosEjemplo];
         renderizarLista();
@@ -2123,12 +2955,109 @@
   }
 
 
+  // === PÁGINA: seguridad/configuracion.html ===
+  // Configuración perimetral de seguridad
+  const SEG_PREFS_BASE = { sonido: true, radioCobertura: true, autoEscalar: true };
+  function iniciarConfiguracionSeguridad() {
+    const interruptores = [
+      ['interruptorSonidoSeguridad', 'sonido', 'Notificaciones sonoras en escritorio'],
+      ['interruptorRadioCobertura', 'radioCobertura', 'Radio de cobertura de 500m'],
+      ['interruptorAutoEscalar', 'autoEscalar', 'Auto-escalado de alertas']
+    ];
+    if (!interruptores.some(([id]) => $(id))) return;
+
+    const leerPrefs = () => ({ ...SEG_PREFS_BASE, ...(Almacen.leer(CLAVES.segPrefs) || {}) });
+    const prefs = leerPrefs();
+
+    interruptores.forEach(([id, clave, nombre]) => {
+      const el = $(id);
+      if (!el) return;
+      el.checked = prefs[clave];
+      el.addEventListener('change', () => {
+        const actualizadas = { ...leerPrefs(), [clave]: el.checked };
+        Almacen.guardar(CLAVES.segPrefs, actualizadas);
+        // SUPABASE: await sb.from('preferencias_seguridad').upsert({ usuario_id: CTX.usuario.id, ...actualizadas });
+        mostrarToast(`${nombre}: ${el.checked ? 'activado' : 'desactivado'}`);
+      });
+    });
+  }
+
+  // === PÁGINA: seguridad/perfil.html ===
+  // Perfil del agente de seguridad
+  function iniciarPerfilSeguridad() {
+    const raiz = $('perfil-seguridad');
+    if (!raiz) return;
+
+    const inputNombre = $('segNombre');
+    const inputCorreo = $('segCorreo');
+    const inputTel = $('segTelefono');
+    const elSede = $('segSede');
+    const elTurno = $('segTurno');
+    const avatar = $('segAvatar') || qs('.perfil-avatar-circulo');
+    const tituloNombre = $('segNombreLado') || qs('.perfil-nombre-titulo');
+    const codigoEl = $('segCodigo') || qs('.perfil-codigo-agente');
+    const subtitulo = qs('.pagina-subtitulo');
+
+    const pintar = () => {
+      const u = CTX.usuario || {};
+      const d = u.datos || {};
+      const nombre = u.nombre || 'Carlos Alberto Mendoza Ríos';
+      const correo = u.correo || 'seguridad.sanmiguel@upc.edu.pe';
+      const codigo = d.codigoEmpleado || 'SEG-204';
+      const telefono = d.telefonoSeguridad || '+51 987 654 321';
+      const sede = d.sedeSeguridad || 'Campus UPC San Miguel';
+      const turno = d.turno || 'Noche (19:00 - 07:00)';
+
+      if (avatar) avatar.textContent = iniciales(nombre);
+      if (tituloNombre) tituloNombre.textContent = nombre;
+      if (codigoEl) codigoEl.textContent = `ID: ${codigo}`;
+      if (subtitulo) subtitulo.textContent = `Datos personales, credenciales y horario de guardia asignado • ${sede}`;
+      if (inputNombre) inputNombre.value = nombre;
+      if (inputCorreo) inputCorreo.value = correo;
+      if (inputTel) inputTel.value = telefono;
+      if (elSede) elSede.textContent = sede;
+      if (elTurno) elTurno.textContent = turno;
+    };
+
+    pintar();
+
+    const btnGuardar = $('btnGuardarPerfilSeguridad') || qs('.acciones-encabezado .btn-primario');
+    if (btnGuardar) {
+      btnGuardar.addEventListener('click', async () => {
+        const nombre = inputNombre ? inputNombre.value.trim() : '';
+        const correo = inputCorreo ? inputCorreo.value.trim() : '';
+        const telefono = inputTel ? inputTel.value.trim() : '';
+
+        const nombreValido = nombre !== '';
+        const correoValido = /^\S+@\S+\.\S+$/.test(correo);
+        if (inputNombre) inputNombre.setAttribute('aria-invalid', String(!nombreValido));
+        if (inputCorreo) inputCorreo.setAttribute('aria-invalid', String(!correoValido));
+        if (!nombreValido || !correoValido) return mostrarToast('Revisa los campos marcados.');
+
+        await actualizarUsuarioLocal({
+          nombre,
+          correo,
+          datos: { telefonoSeguridad: telefono }
+        });
+        pintar();
+        sincronizarMenuUsuario();
+        mostrarToast('Cambios de perfil guardados.');
+      });
+    }
+
+    on('btnCambiarFotoSeguridad', 'click', () => mostrarToast('Actualización de foto disponible al conectar Supabase Storage'));
+    on('btnCambiarClaveSeguridad', 'click', () => {
+      const correoActual = (inputCorreo && inputCorreo.value.trim()) || (CTX.usuario && CTX.usuario.correo) || '';
+      mostrarToast(`Te enviamos un enlace de cambio de clave a ${correoActual}`);
+    });
+  }
+
   // === PÁGINA: login.html (bloque heredado: login.html hoy carga auth.js, no app.js) ===
   // Público - Login
   const DESTINOS_LOGIN = {
     estudiante: 'estudiante/alerta.html',
-    red_apoyo: 'red-confianza/centro-monitoreo.html',
-    'red-apoyo': 'red-confianza/centro-monitoreo.html',
+    red_apoyo: 'red-confianza/monitoreo-en-vivo.html',
+    'red-apoyo': 'red-confianza/monitoreo-en-vivo.html',
     seguridad: 'seguridad/bandeja-alerta.html'
   };
   // Ingresar por perfil
@@ -2167,42 +3096,57 @@
       'entrenamiento': iniciarEntrenamiento
     },
     'red-apoyo': {
-      'centro-monitoreo': iniciarCentroMonitoreo,
+      'monitoreo-en-vivo': iniciarMonitoreoEnVivo,
       'sala-crisis': iniciarSalaCrisis,
-      'historial-avisos': iniciarHistorialAvisos,
-      'mi-cuenta': iniciarMiCuenta
+      'centro-avisos': iniciarCentroAvisos,
+      'configuracion': iniciarConfiguracionApoyo,
+      'mi-cuenta': iniciarMiCuenta,
+      'gestion-invitaciones': iniciarGestionInvitaciones
     },
     'seguridad': {
       'bandeja-alerta': iniciarBandejaAlertas,
       'bandeja-alertas': iniciarBandejaAlertas,
       'mapa-perimetral': iniciarMapaPerimetral,
       'analitica': iniciarAnalitica,
-      'historial': iniciarHistorialReportes
+      'historial': iniciarHistorialReportes,
+      'configuracion': iniciarConfiguracionSeguridad,
+      'perfil': iniciarPerfilSeguridad
     },
     'publico': {
       'login': iniciarLogin
     }
   };
 
-  // Ejecutar con manejo de errores
+  // Ejecutar con manejo de errores (soporta funciones síncronas y asíncronas)
   function ejecutar(nombre, fn) {
-    try { fn(); } catch (err) { console.error(`[EllaAlerta] Error en ${nombre}:`, err); }
+    try {
+      const res = fn();
+      if (res && typeof res.catch === 'function') {
+        res.catch((err) => console.error(`[EllaAlerta] Error en ${nombre}:`, err));
+      }
+    } catch (err) {
+      console.error(`[EllaAlerta] Error en ${nombre}:`, err);
+    }
   }
 
   // Iniciar aplicación
-  function iniciar() {
+  async function iniciar() {
+    // Validar sesión y rol antes de cargar cualquier pantalla interna
+    if (CTX.segmento !== 'publico') {
+      const usuario = await verificarSesion();
+      if (!usuario) return;
+    }
+
     // Inicio global
     ejecutar('capas', iniciarCapas);
     ejecutar('menú', iniciarMenu);
     ejecutar('cerrar sesión', iniciarCerrarSesion);
+    sincronizarMenuUsuario();
     if (CTX.segmento === 'estudiante') actualizarInsigniaContactos();
-    if (CTX.segmento === 'red-apoyo') sincronizarMenuApoyo();
 
     // Inicio por página
     const iniciarPagina = (PAGINAS[CTX.segmento] || {})[CTX.pagina];
     if (typeof iniciarPagina === 'function') ejecutar(`${CTX.segmento}/${CTX.pagina}`, iniciarPagina);
-
-    if ($('lista-resp') || $('mapa-sala-crisis')) iniciarSalaCrisis();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);

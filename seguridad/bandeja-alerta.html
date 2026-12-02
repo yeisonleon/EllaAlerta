@@ -120,53 +120,7 @@
                         </div>
                         
                         <div class="lista-rutas-seguras" id="contenedorListaAlertas">
-                            <article id="tarjeta-1" class="ruta-opcion-tarjeta alerta-tarjeta-roja">
-                                <div class="ruta-opcion-cabecera">
-                                    <span class="ruta-opcion-titulo">Tipo: Acoso</span>
-                                    <span class="ruta-insignia-peligro">Pendiente</span>
-                                </div>
-                                <p class="ruta-opcion-desc">Dirección: Avenida La Marina</p>
-                                <div class="ruta-opcion-cabecera mt-3">
-                                    <span class="ruta-opcion-meta">Hora: 22:50</span>
-                                    <button type="button" id="btn-tarjeta-1" class="btn-secundario btn-compacto" onclick="cargarDetalleAlerta('PENDIENTE ACTIVA', '#DC2626', 'Tipo: Acoso', 'Dirección: Avenida La Marina', 'Hora: 22:50', '-12.073614, -77.101125', '1')">Ver</button>
-                                </div>
-                            </article>
-                            
-                            <article id="tarjeta-2" class="ruta-opcion-tarjeta alerta-tarjeta-roja">
-                                <div class="ruta-opcion-cabecera">
-                                    <span class="ruta-opcion-titulo">Tipo: Seguimiento</span>
-                                    <span class="ruta-insignia-peligro">Pendiente</span>
-                                </div>
-                                <p class="ruta-opcion-desc">Dirección: Avenida Escardó</p>
-                                <div class="ruta-opcion-cabecera mt-3">
-                                    <span class="ruta-opcion-meta">Hora: 22:35</span>
-                                    <button type="button" id="btn-tarjeta-2" class="btn-secundario btn-compacto" onclick="cargarDetalleAlerta('PENDIENTE ACTIVA', '#DC2626', 'Tipo: Seguimiento', 'Dirección: Avenida Escardó', 'Hora: 22:35', '-12.071408024012014, -77.09182955050444', '2')">Ver</button>
-                                </div>
-                            </article>
-                            
-                            <article id="tarjeta-3" class="ruta-opcion-tarjeta alerta-tarjeta-verde">
-                                <div class="ruta-opcion-cabecera">
-                                    <span class="ruta-opcion-titulo">Tipo: Poca iluminación</span>
-                                    <span class="ruta-insignia-segura">Atendida</span>
-                                </div>
-                                <p class="ruta-opcion-desc">Dirección: Avenida Precursores</p>
-                                <div class="ruta-opcion-cabecera mt-3">
-                                    <span class="ruta-opcion-meta">Hora: 21:40</span>
-                                    <button type="button" id="btn-tarjeta-3" class="btn-secundario btn-compacto" onclick="cargarDetalleAlerta('ATENDIDA FINALIZADA', '#16A34A', 'Tipo: Poca iluminación', 'Dirección: Avenida Precursores', 'Hora: 21:40', '-12.069840713638767, -77.09593976804254', '3')">Ver</button>
-                                </div>
-                            </article>
-                            
-                            <article id="tarjeta-4" class="ruta-opcion-tarjeta alerta-tarjeta-roja">
-                                <div class="ruta-opcion-cabecera">
-                                    <span class="ruta-opcion-titulo">Tipo: Robo de pertenencias</span>
-                                    <span class="ruta-insignia-peligro">Pendiente</span>
-                                </div>
-                                <p class="ruta-opcion-desc">Dirección: Avenida Venezuela</p>
-                                <div class="ruta-opcion-cabecera mt-3">
-                                    <span class="ruta-opcion-meta">Hora: 23:40</span>
-                                    <button type="button" id="btn-tarjeta-4" class="btn-secundario btn-compacto" onclick="cargarDetalleAlerta('PENDIENTE ACTIVA', '#DC2626', 'Tipo: Robo de pertenencias', 'Dirección: Avenida Venezuela', 'Hora: 23:40', '-12.06096614419872, -77.08344627803707', '4')">Ver</button>
-                                </div>
-                            </article>
+                            <!-- Alertas generadas por JS -->
                         </div>
                     </div>
 
@@ -190,8 +144,8 @@
                         
                         <div class="acciones-inferiores-pila">
                             <p id="detalle-coordenadas" class="detalle-coordenadas">Coordenadas: ----.----, ----.----</p>
-                            <button type="button" id="btn-marcar-atendida" class="btn-primario completo" onclick="marcarComoAtendida()">Marcar como Atendida</button>
-                            <button type="button" class="btn-secundario completo">Coordinar con la policía</button>
+                            <button type="button" id="btn-marcar-atendida" class="btn-primario completo">Marcar como Atendida</button>
+                            <button type="button" id="btn-coordinar-policia" class="btn-secundario completo">Coordinar con la policía</button>
                         </div>
                     </div>
                 </section>
@@ -200,6 +154,8 @@
 
         <!-- Scripts de página -->
         <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+        <script src="../js/supabase-client.js"></script>
         <script src="../js/app.js"></script>
     </body>
 </html>
